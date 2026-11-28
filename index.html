@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="صالح">
 <meta name="application-name" content="صالح">
 <title>صالح</title>
+<link rel="icon" href="data:,">
 <style>
   *{box-sizing:border-box}
   html{color-scheme:dark;background:#000;height:100%}
@@ -140,6 +141,7 @@
       <label for="قائمة_الأصوات">صوت الجهاز:</label>
       <select id="قائمة_الأصوات" aria-label="أصوات الجهاز"><option value="">تلقائي (حسب بنت/رجال)</option></select>
     </div>
+    <p class="تنبيه_ذاكرة" id="نصيحة_الصوت_المحسن">نصيحة لصوت أحلى على الآيفون: افتح «الإعدادات» ثم «تسهيلات الاستخدام» ثم «المحتوى المنطوق» ثم «الأصوات» ثم «العربية»، ونزّل صوت «ماجد» أو «ليلى» المحسّن. بعدها سكّر صالح وافتحه من جديد، وبيختار أحسن صوت لحاله.</p>
     <p class="تنبيه_ذاكرة">تقدر تغيّر الصوت بالكلام: «حط صوت ماجد»، «ابي صوت بنت»، «الصوت اللي بعده»، «وش الأصوات اللي عندك».</p>
     <div class="سطر_ورقة">
       <label for="لغة_المايك">لغة المايك:</label>
@@ -207,6 +209,7 @@
     <span id="مؤشر_الكلام" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <span id="مقياس" aria-hidden="true"><i id="مقياس_مستوى"></i></span>
     <button type="button" class="زر_شريط" id="زر_مايك" aria-label="مايك"><svg class="رمز_مايك" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M8 22h8"/></svg><svg class="رمز_وقف" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="#fff"/></svg></button>
+    <button type="button" class="زر_شريط" id="زر_أدوات" aria-label="أدوات"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
     <button type="button" class="زر_شريط" id="زر_تذكير" aria-label="تذكير"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
     <button type="button" class="زر_شريط" id="زر_إعدادات" aria-label="إعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
@@ -814,6 +817,17 @@ var صالح_صوت = (function () {
     return "";
   }
 
+  // v19: تقدير جودة صوت الجهاز من اسمه
+  function voiceQuality(v) {
+    var n = String((v && v.name) || "").toLowerCase() + " " + String((v && v.voiceURI) || "").toLowerCase(), q = 0;
+    if (/premium|بريميوم/.test(n)) q += 6;
+    if (/enhanced|محسن/.test(n)) q += 5;
+    if (/neural|natural|online/.test(n)) q += 4;
+    if (/siri/.test(n)) q += 3;
+    if (/majed|maged|laila|mariam|maryam|hamed|tarik|zariyah|hoda|naayf|salma|shakir/.test(n)) q += 2;
+    if (/compact|eloquence|espeak|robot|novelty/.test(n)) q -= 4;
+    return q;
+  }
   function pickVoice(voices, lang, gender) {
     voices = voices || [];
     var bcp = langToBcp47(lang);
@@ -830,10 +844,13 @@ var صالح_صوت = (function () {
     }
     function prefer(list) {
       if (!list.length) return null;
+      // v19: أعلى جودة أولاً (محسّن/مميز/سيري/ماجد/ليلى/مريم)، وبعدها المحلي
+      var best = null, bs = -1, s;
       for (i = 0; i < list.length; i++) {
-        if (list[i].localService) return list[i];
+        s = voiceQuality(list[i]) * 10 + (list[i].localService ? 1 : 0);
+        if (s > bs) { bs = s; best = list[i]; }
       }
-      return list[0];
+      return best;
     }
     localFirst = prefer(gendered);
     if (localFirst) return localFirst;
@@ -1615,6 +1632,96 @@ var صالح_صوت = (function () {
   function newVoiceLine(v) { var b = voiceBase(v); return NEW_VOICE_LINE[b] || NEW_VOICE_LINE.en; }
 
   // ترتيب النوايا الخاصة قبل محرك المعرفة: إيقاف ← الملك ← الملكية/الإعدادات ← تذكير
+  // ===== v19: نطق سلس: أول جملة قصيرة تبدأ فوراً، والباقي جمل كاملة =====
+  function chunkForSpeech(text) {
+    var all = chunkText(text, 200);
+    if (!all.length) return all;
+    var first = all[0], m = -1, i, ch;
+    for (i = 0; i < first.length; i++) {
+      ch = first.charAt(i);
+      if ("؟.!?،,".indexOf(ch) >= 0 && i >= 12) { m = i; break; }
+    }
+    if (m > 0 && m < first.length - 8) {
+      return [first.slice(0, m + 1).replace(/\s+$/, ""), first.slice(m + 1).replace(/^\s+/, "")].concat(all.slice(1));
+    }
+    if (first.length > 110) {
+      var cut = first.lastIndexOf(" ", 90);
+      if (cut > 30) return [first.slice(0, cut), first.slice(cut + 1)].concat(all.slice(1));
+    }
+    return all;
+  }
+  // ===== v19: قواعد الحوار =====
+  function nrm(s) {
+    return String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[؟?!.,،]/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "").toLowerCase();
+  }
+  // «احفظ إني ملك» وما يشبهها: حفظ فوري بدون سؤال
+  function kingTitleIntent(q) {
+    var s = nrm(q);
+    if (!/(^|\s)(ال)?ملك(\s|$)/.test(s)) return false;
+    if (/^(من|مين|منو|شو|وش|ايش|هل)\s/.test(s) && !/احفظ|سجل|تذكر/.test(s)) return false;
+    if (/(احفظ|سجل|تذكر|ثبت)\s*(ل?ي\s+)?(ان(ي|ني|و|ه)?|اني|انني)\s*(انا\s+)?(ال)?ملك/.test(s)) return true;
+    if (/(انا|اني)\s+(ال)?ملك\s*(احفظ|سجل|تذكر)/.test(s)) return true;
+    if (/(احفظ|سجل|تذكر)\s*(ها|هاي|هذي)?\s*(انا|اني)\s+(ال)?ملك/.test(s)) return true;
+    if (/(ناديني|سميني|ناد(يني)?)\s+(يا\s+)?(ال)?ملك/.test(s)) return true;
+    return false;
+  }
+  var YES_RE = /^(اي|ايه|ايوه|ايوا|اكيد|نعم|اه|يب|يس|تمام|اوكي|اوك|طيب|ماشي|احفظ|احفظها|احفظه|اكيد احفظ|اي احفظ|اي احفظها|ايه احفظها|نعم احفظها|يا ريت|ياريت|كمل|كملي|زيدني|اكمل|ايه كمل|اي كمل|yes|ok|okay|sure)( .*)?$/;
+  var NO_RE = /^(لا|لاء|لأ|لا شكرا|لا تحفظ|لا تحفظها|لا ما بدي|ما بدي|مو لازم|خلاص|بلاش|no|nope)( .*)?$/;
+  function yesNo(q) {
+    var s = nrm(q);
+    if (!s || s.split(" ").length > 3) return "";
+    if (NO_RE.test(s)) return "no";
+    if (YES_RE.test(s)) return "yes";
+    return "";
+  }
+  // معلومة شخصية أو طلب يستاهل سؤال «بدك أحفظها؟»
+  function isFactStatement(q) {
+    var raw = String(q || ""), s = nrm(q);
+    if (!s || s.length < 6 || s.split(" ").length < 2) return false;
+    if (/[؟?]/.test(raw)) return false;
+    if (/^(من|مين|منو|شو|وش|ايش|اش|كيف|كم|متي|وين|ليش|لماذا|ماذا|ما|هل|ليه|فين|قديش|اديش)\s/.test(s)) return false;
+    if (/^(احفظ|سجل|تذكر|لا تنسي|انسي|امسح|ذكرني|حط|غير|افتح|شغل|وقف|اسكت)/.test(s)) return false;
+    if (/^(اسمي|عمري|انا من|انا ساكن|ساكن|اسكن|انا عايش|بيتي|شغلي|اشتغل|بشتغل|وظيفتي|زوجتي|زوجي|ابني|بنتي|اخوي|اختي|امي|ابوي|رقمي|لوني المفضل|اكلتي المفضله|احب|بحب|بموت في|ما احب|ما بحب|عندي|انا عندي|عيد ميلادي|ميلادي|هوايتي|انا اسمي|انا عمري|انا بشتغل|انا احب|انا بحب|سيارتي)(\s|$)/.test(s)) return true;
+    if (/^(بدي|ابي|ابغي|اريد|ودي|محتاج|احتاج)\s/.test(s)) return true;
+    return false;
+  }
+  // رد حواري: بدون قوائم نقاط، جملة أو جملتين، وسؤال متابعة
+  function conversational(text, intentId, lang) {
+    var t = String(text || "");
+    if (!t) return { text: t, more: "" };
+    if (/^mem_|^king|^owner|^voice|^reminder/.test(String(intentId || ""))) return { text: t, more: "" };
+    if (lang && lang !== "ar") return { text: t, more: "" };
+    var lines = t.split(/\n+/), out = [], i, L, hadList = false;
+    for (i = 0; i < lines.length; i++) {
+      L = lines[i].replace(/^\s+|\s+$/g, "");
+      if (!L) continue;
+      if (/^([•●▪\-–*]|\d+[.)\-]|[٠-٩]+[.)\-])\s*/.test(L)) { hadList = true; L = L.replace(/^([•●▪\-–*]|\d+[.)\-]|[٠-٩]+[.)\-])\s*/, ""); }
+      if (!/[.؟!?،:]$/.test(L)) L += hadList ? "،" : ".";
+      out.push(L);
+    }
+    var flat = out.join(" ").replace(/:\s*/g, "، ").replace(/،\s*$/, ".").replace(/\s+/g, " ");
+    var sents = [], buf = "", ch;
+    for (i = 0; i < flat.length; i++) {
+      ch = flat.charAt(i); buf += ch;
+      if ((".؟!?".indexOf(ch) >= 0) && (i + 1 >= flat.length || flat.charAt(i + 1) === " ") && buf.replace(/\s/g, "").length > 3) { sents.push(buf.replace(/^\s+|\s+$/g, "")); buf = ""; }
+    }
+    if (buf.replace(/\s/g, "")) sents.push(buf.replace(/^\s+|\s+$/g, ""));
+    if (!hadList && flat.length <= 260 && sents.length <= 2) {
+      var tt = flat.replace(/،\s*$/, ".");
+      if (!/[؟?]\s*$/.test(tt) && tt.length > 60) tt += " " + followAsk(t);
+      return { text: tt, more: "" };
+    }
+    var head = sents.slice(0, 2).join(" "), rest = sents.slice(2).join(" ");
+    if (head.length > 300) { var c = head.lastIndexOf(" ", 280); if (c > 80) { rest = head.slice(c + 1) + (rest ? " " + rest : ""); head = head.slice(0, c).replace(/[،,]\s*$/, "") + "…"; } }
+    var ask = rest ? "تحب أكمل لك التفاصيل؟" : followAsk(t);
+    return { text: head + " " + ask, more: rest };
+  }
+  function followAsk(t) {
+    var asks = ["شو رأيك إنت؟", "وإنت شو تفكر فيها؟", "في شي معين حاب تعرفه أكثر؟", "تحب نحكي عنها أكثر؟"];
+    var h = 0, s = String(t || ""), i;
+    for (i = 0; i < s.length; i += 7) h = (h + s.charCodeAt(i)) % 997;
+    return asks[h % asks.length];
+  }
   function specialIntent(q, ctx) {
     ctx = ctx || {};
     if (isStopPhrase(q)) return { id: "stop" };
@@ -1634,7 +1741,7 @@ var صالح_صوت = (function () {
     KING: KING, kingIntent: kingIntent, ownerIntent: ownerIntent, ownerAnswer: ownerAnswer, OWNER_ANS: OWNER_ANS,
     parseReminder: parseReminder, applyPersona: applyPersona, specialIntent: specialIntent,
     voiceCommand: voiceCommand, looseVoice: looseVoice, findVoiceByName: findVoiceByName, resolveVoiceCommand: resolveVoiceCommand, newVoiceLine: newVoiceLine, voiceLabel: voiceLabel, voiceArabic: voiceArabic, langArabic: langArabic, voiceBase: voiceBase, skeleton: skeleton,
-    migrateMode: migrateMode,
+    migrateMode: migrateMode, voiceQuality: voiceQuality, chunkForSpeech: chunkForSpeech, kingTitleIntent: kingTitleIntent, yesNo: yesNo, isFactStatement: isFactStatement, conversational: conversational,
     waitForVoices: waitForVoices,
     needsGesture: needsGesture,
     langToBcp47: langToBcp47,
@@ -1661,6 +1768,884 @@ var صالح_صوت = (function () {
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = صالح_صوت;
 
+</script>
+<script id="الأدوات">
+// ===== v19: أدوات صالح (النشر، حساباتي، تعديل فيديو، فوتوشوب، الصق وانشر، منشورات صالح) =====
+// كل أداة تنبني أول مرة تنفتح بس (عشان الصفحة تبقى خفيفة). كل شي يشتغل داخل المتصفح بدون سيرفر.
+(function () {
+  "use strict";
+  var P = window.__بادئة_التخزين || "صالح_";
+  var ALMALIK = "https://almalik-5a2c5dd1.deed.page/";
+  var أسماء = { "قائمة": "أدوات صالح", "انشر": "انشر", "حسابات": "حساباتي", "فيديو": "تعديل فيديو", "فوتوشوب": "فوتوشوب", "الصق": "الصق وانشر", "منشورات": "منشورات صالح" };
+  var منصات = [
+    { id: "x", اسم: "إكس", لون: "#1d1d1d", رابط: "https://x.com/", حساب: "https://x.com/", ملاحظة: "يفتح لك تغريدة جديدة فيها نصك. إذا عندك صورة أو فيديو يفتح لك المشاركة، وكبسة «نشر» الأخيرة عليك." },
+    { id: "fb", اسم: "فيسبوك", لون: "#1877f2", رابط: "https://www.facebook.com/", حساب: "https://www.facebook.com/", ملاحظة: "إذا في رابط يفتح صفحة المشاركة فيه، وإذا نص أو صورة يفتح لك المشاركة أو ينسخ النص. كبسة «نشر» الأخيرة عليك." },
+    { id: "ig", اسم: "إنستقرام", لون: "#c13584", رابط: "https://www.instagram.com/", حساب: "https://www.instagram.com/", ملاحظة: "يرسل الصورة أو الفيديو لإنستقرام عن طريق المشاركة، والنص ينسخه لك تلصقه وصف. كبسة «مشاركة» الأخيرة عليك." },
+    { id: "yt", اسم: "يوتيوب", لون: "#e62117", رابط: "https://www.youtube.com/upload", حساب: "https://www.youtube.com/@", ملاحظة: "يفتح صفحة الرفع أو المشاركة، والنص ينسخه لك وصف للفيديو. كبسة «نشر» الأخيرة عليك." },
+    { id: "sc", اسم: "سناب شات", لون: "#d4c400", رابط: "https://www.snapchat.com/", حساب: "https://www.snapchat.com/add/", ملاحظة: "يرسل الصورة أو الفيديو لسناب عن طريق المشاركة، أو يفتح سناب. كبسة «إرسال» الأخيرة عليك." },
+    { id: "malik", اسم: "تطبيق الملك", لون: "#b8860b", رابط: ALMALIK, حساب: ALMALIK, ملاحظة: "يحفظ المنشور في سجل «تطبيق الملك» عندك ويفتح التطبيق." },
+    { id: "saleh", اسم: "منشورات صالح", لون: "#e53935", رابط: "", حساب: "", ملاحظة: "ينحفظ المنشور داخل صالح نفسه، وتلاقيه في «منشورات صالح»." }
+  ];
+  function منصة(id) { for (var i = 0; i < منصات.length; i++) if (منصات[i].id === id) return منصات[i]; return null; }
+
+  // ===== أدوات عامة =====
+  function el(tag, a, kids) {
+    var e = document.createElement(tag), k;
+    if (a) for (k in a) if (a.hasOwnProperty(k)) {
+      if (k === "text") e.textContent = a[k];
+      else if (k === "cls") e.className = a[k];
+      else if (k === "on") { var ev; for (ev in a.on) if (a.on.hasOwnProperty(ev)) e.addEventListener(ev, a.on[ev]); }
+      else if (k === "style") e.style.cssText = a[k];
+      else e.setAttribute(k, a[k]);
+    }
+    if (kids) for (k = 0; k < kids.length; k++) if (kids[k]) e.appendChild(typeof kids[k] === "string" ? document.createTextNode(kids[k]) : kids[k]);
+    return e;
+  }
+  function قرأ(k, d) { try { var v = localStorage.getItem(P + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function خزن(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); return true; } catch (e) { تنبيه("المساحة امتلت، ما قدرت أحفظ. احذف منشورات قديمة."); return false; } }
+  function وقت(t) {
+    var d = new Date(t), h = d.getHours(), m = d.getMinutes();
+    return d.getDate() + "/" + (d.getMonth() + 1) + " " + (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  }
+  var مؤقت_تنبيه = null;
+  function تنبيه(msg, مدة) {
+    var t = document.getElementById("تنبيه_الأدوات");
+    if (!t) { قواعد(); t = el("div", { id: "تنبيه_الأدوات", role: "status" }); document.body.appendChild(t); }
+    t.textContent = msg; t.className = "ظاهر";
+    if (مؤقت_تنبيه) clearTimeout(مؤقت_تنبيه);
+    مؤقت_تنبيه = setTimeout(function () { t.className = ""; }, مدة || 4000);
+  }
+  function انسخ(نص) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(نص); return true; } } catch (e) {}
+    try {
+      var ta = el("textarea", { style: "position:fixed;top:-100px;opacity:0" }); ta.value = نص; document.body.appendChild(ta);
+      ta.select(); var ok = document.execCommand("copy"); document.body.removeChild(ta); return ok;
+    } catch (e2) { return false; }
+  }
+  function افتحرابط(u) { var w = null; try { w = window.open(u, "_blank"); } catch (e) {} if (!w) { try { location.href = u; } catch (e2) {} } return w; }
+  function نزّل(blob, اسم) {
+    var url = URL.createObjectURL(blob), a = el("a", { href: url, download: اسم, style: "display:none" });
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+  }
+  function يقدرمشاركةملفات(f) { try { return !!(f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; } }
+  function شارك(بيانات) {
+    if (!navigator.share) return false;
+    try { var p = navigator.share(بيانات); if (p && p.then) p.then(null, function () {}); return true; } catch (e) { return false; }
+  }
+  function أولرابط(s) { var m = String(s || "").match(/https?:\/\/[^\s]+/); return m ? m[0] : ""; }
+  function صغرالصورة(ملف, cb) {
+    if (!ملف || !/^image\//.test(ملف.type || "")) { cb(""); return; }
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        try { cb(c.toDataURL("image/jpeg", 0.8)); } catch (e) { cb(""); }
+      };
+      img.onerror = function () { cb(""); };
+      img.src = r.result;
+    };
+    r.onerror = function () { cb(""); };
+    r.readAsDataURL(ملف);
+  }
+
+  // ===== الشكل =====
+  var CSS = [
+    ".شاشة_أداة{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:#000;color:#fff;display:none;-webkit-flex-direction:column;flex-direction:column}",
+    ".شاشة_أداة.ظاهرة{display:-webkit-flex;display:flex}",
+    ".رأس_أداة{flex:none;-webkit-flex:none;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid #222}",
+    ".رأس_أداة h2{flex:1;-webkit-flex:1;margin:0;font-size:1.2rem;text-align:center}",
+    ".جسم_أداة{flex:1 1 auto;-webkit-flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(80px + env(safe-area-inset-bottom,0px))}",
+    ".زر_أداة{font:inherit;font-size:1rem;color:#fff;background:#1f1f1f;border:1px solid #333;border-radius:12px;padding:9px 14px;margin:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+    ".زر_أداة.أساسي{background:#e53935;border-color:#e53935;font-weight:700}",
+    ".زر_أداة.نشط{outline:2px solid #e53935}",
+    ".زر_أداة:disabled{opacity:.45}",
+    ".شبكة_أدوات{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}",
+    ".بطاقة_أداة{width:calc(50% - 10px);margin:5px;min-height:96px;font:inherit;font-size:1.05rem;font-weight:700;color:#fff;background:#151515;border:1px solid #2c2c2c;border-radius:16px;padding:12px;text-align:center}",
+    ".بطاقة_أداة small{display:block;font-weight:400;font-size:.8rem;color:#ccc;margin-top:4px}",
+    ".صندوق{background:#111;border:1px solid #262626;border-radius:14px;padding:12px;margin:10px 0}",
+    ".صندوق h3{margin:0 0 8px;font-size:1.05rem}",
+    ".ملاحظة_أداة{font-size:.85rem;color:#ddd;line-height:1.7;margin:6px 0}",
+    ".حقل{width:100%;font:inherit;font-size:1rem;color:#fff;background:#0b0b0b;border:1px solid #333;border-radius:10px;padding:9px 10px;margin:4px 0}",
+    "textarea.حقل{min-height:110px;resize:vertical}",
+    ".صف_أداة{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:4px 0}",
+    ".صف_أداة label{margin-left:8px;font-size:.95rem}",
+    ".صف_أداة input[type=range]{flex:1;-webkit-flex:1;min-width:120px}",
+    ".زر_منصة{display:block;width:100%;text-align:right;font:inherit;font-size:1.05rem;font-weight:700;color:#fff;border:0;border-radius:12px;padding:11px 14px;margin:8px 0 2px}",
+    ".عنصر{border-top:1px solid #222;padding:8px 0;font-size:.95rem;line-height:1.7;white-space:pre-wrap;word-wrap:break-word}",
+    ".عنصر img{max-width:100%;border-radius:10px;display:block;margin:6px 0}",
+    ".معاينة img,.معاينة video{max-width:100%;max-height:260px;border-radius:10px;display:block;margin:6px auto}",
+    "#تنبيه_الأدوات{position:fixed;left:12px;right:12px;top:calc(60px + env(safe-area-inset-top,0px));z-index:60;background:#222;border:1px solid #e53935;color:#fff;border-radius:12px;padding:10px 12px;font-size:.95rem;display:none;text-align:center}",
+    "#تنبيه_الأدوات.ظاهر{display:block}",
+    ".لوحة_رسم{position:relative;background:#333;border-radius:10px;overflow:hidden;touch-action:none;-ms-touch-action:none}",
+    ".لوحة_رسم canvas{display:block;width:100%;height:auto;touch-action:none;-webkit-user-select:none;user-select:none}",
+    ".شريط_أدوات{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px -4px}",
+    ".شريط_أدوات .زر_أداة{padding:7px 10px;font-size:.92rem;margin:3px}",
+    ".طبقة{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:4px 0;border-top:1px solid #222}",
+    ".طبقة.نشطة{background:#1d1010}",
+    ".طبقة span{flex:1;-webkit-flex:1;padding:0 6px}",
+    ".نتيجة_قياس{font-size:1rem;font-weight:700;color:#ffd54f;margin:6px 0}",
+    ".حاوية_فيديو{position:relative}",
+    ".حاوية_فيديو video{width:100%;max-height:300px;background:#111;border-radius:10px;display:block}",
+    ".تعليق_فيديو{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:700;text-shadow:0 0 4px #000,0 0 2px #000;pointer-events:none;padding:0 8px}"
+  ].join("\n");
+  var قواعد_تمت = false;
+  function قواعد() { if (قواعد_تمت) return; قواعد_تمت = true; var s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
+
+  // ===== الشاشات =====
+  var شاشات = {}, بناة = {}, الحالية = "";
+  function شاشة(اسم) {
+    if (شاشات[اسم]) return شاشات[اسم];
+    قواعد();
+    var جسم = el("div", { cls: "جسم_أداة" });
+    var رجوع = el("button", { type: "button", cls: "زر_أداة", text: اسم === "قائمة" ? "سكّر" : "رجوع", on: { click: function () { if (اسم === "قائمة") سكر(); else افتح("قائمة"); } } });
+    var ش = el("div", { cls: "شاشة_أداة", id: "أداة_" + اسم, role: "dialog", "aria-label": أسماء[اسم] }, [
+      el("div", { cls: "رأس_أداة" }, [رجوع, el("h2", { text: أسماء[اسم] }), el("span", { style: "width:64px" })]), جسم]);
+    document.body.appendChild(ش);
+    شاشات[اسم] = ش;
+    بناة[اسم](جسم);
+    return ش;
+  }
+  function افتح(اسم, بيانات) {
+    if (!بناة[اسم]) return false;
+    var k;
+    for (k in شاشات) if (شاشات.hasOwnProperty(k)) شاشات[k].className = "شاشة_أداة";
+    var ش = شاشة(اسم);
+    ش.className = "شاشة_أداة ظاهرة";
+    الحالية = اسم;
+    if (عند_الفتح[اسم]) عند_الفتح[اسم](بيانات);
+    return true;
+  }
+  function سكر() { var k; for (k in شاشات) if (شاشات.hasOwnProperty(k)) شاشات[k].className = "شاشة_أداة"; الحالية = ""; }
+  var عند_الفتح = {};
+
+  // ===== القائمة =====
+  بناة["قائمة"] = function (ج) {
+    var عناصر = [["انشر", "انشر", "اكتب وانشر على كل المنصات من مكان واحد"], ["حسابات", "حساباتي", "حساباتك على كل المنصات"], ["فيديو", "تعديل فيديو", "قص، صوت، إضاءة، وكتابة على الفيديو"], ["فوتوشوب", "فوتوشوب", "صور وخرائط ومخططات عماير، مع قياس بالمتر"], ["الصق", "الصق وانشر", "الصق أي شي وانشره"], ["منشورات", "منشورات صالح", "كل اللي نشرته داخل صالح"]];
+    var شبكة = el("div", { cls: "شبكة_أدوات" }), i;
+    for (i = 0; i < عناصر.length; i++) (function (x) {
+      شبكة.appendChild(el("button", { type: "button", cls: "بطاقة_أداة", id: "فتح_" + x[0], on: { click: function () { افتح(x[0]); } } }, [x[1], el("small", { text: x[2] })]));
+    })(عناصر[i]);
+    ج.appendChild(شبكة);
+    ج.appendChild(el("p", { cls: "ملاحظة_أداة", text: "تقدر تفتح أي أداة بالكلام كمان، مثلاً: «افتح الفوتوشوب» أو «افتح النشر»." }));
+  };
+
+  // ===== مركز النشر «انشر» =====
+  var منشور = { نص: "", ملف: null };
+  function سجل_النشر(منصة_id, نص, وسائط) {
+    var س = قرأ("سجل_النشر", []);
+    س.unshift({ منصة: منصة_id, نص: String(نص || "").slice(0, 300), وسائط: وسائط || "", وقت: Date.now() });
+    if (س.length > 200) س.length = 200;
+    خزن("سجل_النشر", س);
+    رسمالسجل();
+  }
+  function احفظفيالخلاصة(مفتاح, نص, ملف, cb) {
+    صغرالصورة(ملف, function (صورة) {
+      var ل = قرأ(مفتاح, []);
+      ل.unshift({ نص: String(نص || ""), صورة: صورة, فيديو: !!(ملف && /^video\//.test(ملف.type || "")), وقت: Date.now() });
+      if (ل.length > 100) ل.length = 100;
+      var ok = خزن(مفتاح, ل);
+      if (!ok && صورة) { ل[0].صورة = ""; ok = خزن(مفتاح, ل); }
+      if (cb) cb(ok);
+    });
+  }
+  function انشرعلى(id, نص, ملف) {
+    نص = String(نص || "");
+    var م = منصة(id), وسائط = ملف ? (/^video\//.test(ملف.type || "") ? "فيديو" : "صورة") : "";
+    if (!نص && !ملف) { تنبيه("اكتب شي أو أضف صورة أو فيديو أول."); return; }
+    if (id === "saleh") {
+      احفظفيالخلاصة("منشورات", نص, ملف, function (ok) { if (ok) { تنبيه("انحفظ في «منشورات صالح»."); سجل_النشر(id, نص, وسائط); } });
+      return;
+    }
+    if (id === "malik") {
+      افتحرابط(ALMALIK);
+      احفظفيالخلاصة("تطبيق_الملك", نص, ملف, function (ok) { if (ok) سجل_النشر(id, نص, وسائط); });
+      تنبيه("حفظته في سجل «تطبيق الملك» وفتحت لك التطبيق.");
+      return;
+    }
+    var مع_ملف = ملف && يقدرمشاركةملفات(ملف);
+    if (id === "x") {
+      if (مع_ملف && شارك({ files: [ملف], text: نص })) { تنبيه("اختار «إكس» من قائمة المشاركة، وبعدين اكبس «نشر»."); }
+      else { افتحرابط("https://twitter.com/intent/tweet?text=" + encodeURIComponent(نص)); if (ملف) تنبيه("فتحت لك التغريدة فيها النص. أضف الصورة أو الفيديو هناك، وبعدين اكبس «نشر»."); else تنبيه("فتحت لك التغريدة. آخر كبسة «نشر» عليك."); }
+    } else if (id === "fb") {
+      var ر = أولرابط(نص);
+      if (ر && !ملف) { افتحرابط("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(ر)); تنبيه("فتحت لك مشاركة فيسبوك. آخر كبسة «نشر» عليك."); }
+      else if (مع_ملف && شارك({ files: [ملف], text: نص })) { انسخ(نص); تنبيه("اختار «فيسبوك» من قائمة المشاركة. ونسخت لك النص إذا احتجته."); }
+      else if (!ملف && navigator.share && شارك({ text: نص })) { تنبيه("اختار «فيسبوك» من قائمة المشاركة، وبعدين اكبس «نشر»."); }
+      else { انسخ(نص); افتحرابط(م.رابط); تنبيه("نسخت لك النص وفتحت فيسبوك. الصقه في منشور جديد واكبس «نشر»."); }
+    } else {
+      if (مع_ملف && شارك({ files: [ملف], text: نص })) { انسخ(نص); تنبيه("اختار «" + م.اسم + "» من قائمة المشاركة. ونسخت لك النص تلصقه كوصف."); }
+      else { if (نص) انسخ(نص); افتحرابط(م.رابط); تنبيه("فتحت لك «" + م.اسم + "»" + (نص ? " ونسخت النص" : "") + ". ارفع الصورة أو الفيديو هناك، وآخر كبسة عليك."); }
+    }
+    سجل_النشر(id, نص, وسائط);
+  }
+  var نص_المنشور = null, ملف_المنشور = null, معاينة_المنشور = null, قائمة_السجل = null, قائمة_الجدول = null;
+  function حدثالمعاينة() {
+    if (!معاينة_المنشور) return;
+    while (معاينة_المنشور.firstChild) معاينة_المنشور.removeChild(معاينة_المنشور.firstChild);
+    if (!منشور.ملف) return;
+    var url = URL.createObjectURL(منشور.ملف);
+    if (/^video\//.test(منشور.ملف.type || "")) معاينة_المنشور.appendChild(el("video", { src: url, controls: "controls", playsinline: "playsinline" }));
+    else معاينة_المنشور.appendChild(el("img", { src: url, alt: "صورة المنشور" }));
+    معاينة_المنشور.appendChild(el("button", { type: "button", cls: "زر_أداة", text: "شيل الملف", on: { click: function () { منشور.ملف = null; if (ملف_المنشور) ملف_المنشور.value = ""; حدثالمعاينة(); } } }));
+  }
+  function رسمالسجل() {
+    if (!قائمة_السجل) return;
+    while (قائمة_السجل.firstChild) قائمة_السجل.removeChild(قائمة_السجل.firstChild);
+    var س = قرأ("سجل_النشر", []), i;
+    if (!س.length) { قائمة_السجل.appendChild(el("p", { cls: "ملاحظة_أداة", text: "ما نشرت شي لسا." })); return; }
+    for (i = 0; i < س.length && i < 50; i++) {
+      var م = منصة(س[i].منصة);
+      قائمة_السجل.appendChild(el("div", { cls: "عنصر" }, [el("b", { text: (م ? م.اسم : "") + " — " + وقت(س[i].وقت) + (س[i].وسائط ? " — " + س[i].وسائط : "") }), "\n" + (س[i].نص || "")]));
+    }
+  }
+  function رسمالجدول() {
+    if (!قائمة_الجدول) return;
+    while (قائمة_الجدول.firstChild) قائمة_الجدول.removeChild(قائمة_الجدول.firstChild);
+    var ج = قرأ("جدول_النشر", []), i, now = Date.now();
+    if (!ج.length) { قائمة_الجدول.appendChild(el("p", { cls: "ملاحظة_أداة", text: "ما في منشورات مجدولة." })); return; }
+    for (i = 0; i < ج.length; i++) (function (x, idx) {
+      var م = منصة(x.منصة);
+      قائمة_الجدول.appendChild(el("div", { cls: "عنصر" }, [
+        el("b", { text: (x.وقت <= now ? "حان وقته: " : "") + (م ? م.اسم : "") + " — " + وقت(x.وقت) }), "\n" + x.نص + "\n",
+        el("button", { type: "button", cls: "زر_أداة أساسي", text: "انشر الحين", on: { click: function () { انشرعلى(x.منصة, x.نص, null); حذفمجدول(idx); } } }),
+        el("button", { type: "button", cls: "زر_أداة", text: "احذف", on: { click: function () { حذفمجدول(idx); } } })]));
+    })(ج[i], i);
+  }
+  function حذفمجدول(idx) { var ج = قرأ("جدول_النشر", []); ج.splice(idx, 1); خزن("جدول_النشر", ج); رسمالجدول(); }
+  function فحصالجدول() {
+    var ج = قرأ("جدول_النشر", []), i, تغير = false, now = Date.now();
+    for (i = 0; i < ج.length; i++) if (ج[i].وقت <= now && !ج[i].نبه) {
+      ج[i].نبه = true; تغير = true;
+      var م = منصة(ج[i].منصة);
+      تنبيه("حان وقت منشورك على «" + (م ? م.اسم : "") + "». افتح «انشر» واكبس «انشر الحين».", 9000);
+      try { if (window.Notification && Notification.permission === "granted") new Notification("صالح", { body: "حان وقت منشورك على " + (م ? م.اسم : "") }); } catch (eN) {}
+    }
+    if (تغير) { خزن("جدول_النشر", ج); رسمالجدول(); }
+  }
+  setInterval(فحصالجدول, 30000);
+  setTimeout(فحصالجدول, 3000);
+  بناة["انشر"] = function (ج) {
+    نص_المنشور = el("textarea", { cls: "حقل", id: "نص_المنشور", placeholder: "اكتب منشورك هنا...", "aria-label": "نص المنشور" });
+    نص_المنشور.addEventListener("input", function () { منشور.نص = نص_المنشور.value; });
+    ملف_المنشور = el("input", { type: "file", accept: "image/*,video/*", id: "ملف_المنشور", "aria-label": "صورة أو فيديو", style: "display:none" });
+    ملف_المنشور.addEventListener("change", function () { منشور.ملف = ملف_المنشور.files && ملف_المنشور.files[0] ? ملف_المنشور.files[0] : null; حدثالمعاينة(); });
+    معاينة_المنشور = el("div", { cls: "معاينة" });
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "منشورك" }), نص_المنشور, ملف_المنشور,
+      el("button", { type: "button", cls: "زر_أداة", text: "أضف صورة أو فيديو", on: { click: function () { ملف_المنشور.click(); } } }), معاينة_المنشور]));
+    var صندوق_منصات = el("div", { cls: "صندوق" }, [el("h3", { text: "انشر على" }),
+      el("p", { cls: "ملاحظة_أداة", text: "صالح يجهز لك المنشور ويفتح المنصة، وآخر كبسة «نشر» دايماً عليك إنت. ما في منصة تسمح لبرنامج ينشر عنك بدون موافقتك." })]);
+    for (var i = 0; i < منصات.length; i++) (function (م) {
+      صندوق_منصات.appendChild(el("button", { type: "button", cls: "زر_منصة", id: "انشر_" + م.id, style: "background:" + م.لون, text: "انشر على " + م.اسم, on: { click: function () { انشرعلى(م.id, نص_المنشور.value, منشور.ملف); } } }));
+      صندوق_منصات.appendChild(el("p", { cls: "ملاحظة_أداة", text: م.ملاحظة }));
+    })(منصات[i]);
+    ج.appendChild(صندوق_منصات);
+    var وقت_جدول = el("input", { type: "datetime-local", cls: "حقل", id: "وقت_الجدول", "aria-label": "وقت النشر" });
+    var منصة_جدول = el("select", { cls: "حقل", id: "منصة_الجدول", "aria-label": "المنصة" });
+    for (i = 0; i < منصات.length; i++) منصة_جدول.appendChild(el("option", { value: منصات[i].id, text: منصات[i].اسم }));
+    قائمة_الجدول = el("div");
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "جدولة منشور" }),
+      el("p", { cls: "ملاحظة_أداة", text: "اختار الوقت والمنصة، وصالح يذكرك لما يحين الوقت عشان تنشره بكبسة." }), وقت_جدول, منصة_جدول,
+      el("button", { type: "button", cls: "زر_أداة أساسي", id: "زر_جدولة", text: "جدول", on: { click: function () {
+        var t = وقت_جدول.value ? new Date(وقت_جدول.value).getTime() : NaN;
+        if (!نص_المنشور.value) { تنبيه("اكتب نص المنشور أول."); return; }
+        if (isNaN(t)) { تنبيه("اختار وقت النشر."); return; }
+        var جد = قرأ("جدول_النشر", []); جد.push({ منصة: منصة_جدول.value, نص: نص_المنشور.value, وقت: t, نبه: false });
+        جد.sort(function (a, b) { return a.وقت - b.وقت; }); خزن("جدول_النشر", جد); رسمالجدول(); تنبيه("تمام، بذكرك " + وقت(t) + ".");
+        try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (eP) {}
+      } } }), قائمة_الجدول]));
+    قائمة_السجل = el("div");
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "سجل النشر" }), قائمة_السجل,
+      el("button", { type: "button", cls: "زر_أداة", text: "امسح السجل", on: { click: function () { if (confirm("أمسح سجل النشر كله؟")) { خزن("سجل_النشر", []); رسمالسجل(); } } } })]));
+    رسمالسجل(); رسمالجدول();
+  };
+  عند_الفتح["انشر"] = function (ب) {
+    if (ب && (ب.نص || ب.ملف)) { منشور.نص = ب.نص || ""; منشور.ملف = ب.ملف || null; نص_المنشور.value = منشور.نص; حدثالمعاينة(); }
+    رسمالسجل(); رسمالجدول();
+  };
+
+  // ===== حساباتي =====
+  بناة["حسابات"] = function (ج) {
+    ج.appendChild(el("p", { cls: "ملاحظة_أداة", text: "كل حساباتك بمكان واحد. اكتب اسم حسابك على كل منصة، وافتحه بكبسة. صالح ما يطلب ولا يحفظ كلمات السر أبداً، والنشر دايماً بموافقتك." }));
+    var ح = قرأ("حساباتي", {});
+    for (var i = 0; i < منصات.length; i++) (function (م) {
+      if (م.id === "saleh") return;
+      var قيمة = ح[م.id] || { اسم: "", مربوط: false };
+      var حقل = el("input", { type: "text", cls: "حقل", id: "حساب_" + م.id, placeholder: م.id === "malik" ? "اسمك في تطبيق الملك" : "اسم حسابك", "aria-label": "اسم حسابك على " + م.اسم, dir: "auto" });
+      حقل.value = قيمة.اسم || "";
+      var صح = el("input", { type: "checkbox", id: "مربوط_" + م.id }); صح.checked = !!قيمة.مربوط;
+      function حفظ() { var x = قرأ("حساباتي", {}); x[م.id] = { اسم: حقل.value.replace(/^@/, ""), مربوط: صح.checked }; خزن("حساباتي", x); }
+      حقل.addEventListener("change", حفظ); صح.addEventListener("change", حفظ);
+      ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: م.اسم, style: "color:" + (م.id === "sc" ? "#fff200" : "#fff") }), حقل,
+        el("div", { cls: "صف_أداة" }, [صح, el("label", { "for": "مربوط_" + م.id, text: "حسابي مربوط وجاهز" })]),
+        el("button", { type: "button", cls: "زر_أداة", text: "افتح حسابي", on: { click: function () { var n = حقل.value.replace(/^@/, ""); افتحرابط(م.id === "malik" || !n ? م.رابط : م.حساب + encodeURIComponent(n)); } } }),
+        el("button", { type: "button", cls: "زر_أداة", text: "انشر هناك", on: { click: function () { افتح("انشر"); } } })]));
+    })(منصات[i]);
+  };
+
+  // ===== الصق وانشر =====
+  var ملصق = { نص: "", ملف: null }, صندوق_لصق = null, معاينة_لصق = null;
+  function حدثاللصق() {
+    if (!معاينة_لصق) return;
+    while (معاينة_لصق.firstChild) معاينة_لصق.removeChild(معاينة_لصق.firstChild);
+    if (ملصق.ملف) معاينة_لصق.appendChild(el("img", { src: URL.createObjectURL(ملصق.ملف), alt: "الصورة الملصوقة" }));
+    var ر = أولرابط(صندوق_لصق.value);
+    if (ر) معاينة_لصق.appendChild(el("p", { cls: "ملاحظة_أداة", text: "فيه رابط بالنص، تقدر تنشره كمشاركة رابط." }));
+  }
+  بناة["الصق"] = function (ج) {
+    صندوق_لصق = el("textarea", { cls: "حقل", id: "صندوق_اللصق", placeholder: "الصق هنا نص أو رابط أو صورة...", "aria-label": "الصق هنا" });
+    صندوق_لصق.addEventListener("paste", function (e) {
+      var items = e.clipboardData && e.clipboardData.items, i;
+      if (!items) return;
+      for (i = 0; i < items.length; i++) if (items[i].type && items[i].type.indexOf("image/") === 0) { ملصق.ملف = items[i].getAsFile(); setTimeout(حدثاللصق, 0); }
+    });
+    صندوق_لصق.addEventListener("input", حدثاللصق);
+    معاينة_لصق = el("div", { cls: "معاينة" });
+    var ملف_لصق = el("input", { type: "file", accept: "image/*", style: "display:none" });
+    ملف_لصق.addEventListener("change", function () { ملصق.ملف = ملف_لصق.files && ملف_لصق.files[0] ? ملف_لصق.files[0] : null; حدثاللصق(); });
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "انسخ من أي مكان والصق هنا" }),
+      el("p", { cls: "ملاحظة_أداة", text: "انسخ أي شي من أي تطبيق، وبعدين اكبس «الصق من الحافظة» أو الصقه بالصندوق بنفسك." }),
+      el("button", { type: "button", cls: "زر_أداة أساسي", id: "زر_لصق_حافظة", text: "الصق من الحافظة", on: { click: الصقمنالحافظة } }),
+      el("button", { type: "button", cls: "زر_أداة", text: "اختار صورة", on: { click: function () { ملف_لصق.click(); } } }),
+      el("button", { type: "button", cls: "زر_أداة", text: "امسح", on: { click: function () { صندوق_لصق.value = ""; ملصق.ملف = null; حدثاللصق(); } } }),
+      ملف_لصق, صندوق_لصق, معاينة_لصق]));
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "شو تبي تسوي فيه؟" }),
+      el("button", { type: "button", cls: "زر_منصة", id: "انشر_في_صالح", style: "background:#e53935", text: "انشر في صالح", on: { click: function () { انشرعلى("saleh", صندوق_لصق.value, ملصق.ملف); } } }),
+      el("button", { type: "button", cls: "زر_منصة", id: "أرسل_للنشر", style: "background:#333", text: "أرسله لمركز النشر", on: { click: function () { افتح("انشر", { نص: صندوق_لصق.value, ملف: ملصق.ملف }); } } })]));
+  };
+  function الصقمنالحافظة() {
+    var c = navigator.clipboard;
+    if (c && c.read) {
+      c.read().then(function (items) {
+        var i, j, got = false;
+        for (i = 0; i < items.length; i++) for (j = 0; j < items[i].types.length; j++) (function (it, type) {
+          if (type.indexOf("image/") === 0) { got = true; it.getType(type).then(function (b) { ملصق.ملف = new File([b], "صورة.png", { type: type }); حدثاللصق(); }); }
+          else if (type === "text/plain") { got = true; it.getType(type).then(function (b) { return b.text(); }).then(function (s) { صندوق_لصق.value = s; حدثاللصق(); }); }
+        })(items[i], items[i].types[j]);
+        if (!got) تنبيه("الحافظة فاضية.");
+      }, function () { نصالحافظة(); });
+    } else نصالحافظة();
+  }
+  function نصالحافظة() {
+    var c = navigator.clipboard;
+    if (c && c.readText) c.readText().then(function (s) { صندوق_لصق.value = s; حدثاللصق(); }, function () { تنبيه("المتصفح ما سمح يقرأ الحافظة. اضغط مطوّل على الصندوق واختار «لصق»."); try { صندوق_لصق.focus(); } catch (e) {} });
+    else { تنبيه("اضغط مطوّل على الصندوق واختار «لصق»."); try { صندوق_لصق.focus(); } catch (e2) {} }
+  }
+  عند_الفتح["الصق"] = function (ب) { if (ب && ب.نص) { صندوق_لصق.value = ب.نص; حدثاللصق(); } };
+
+  // ===== منشورات صالح =====
+  var قائمة_المنشورات = null;
+  function رسمالمنشورات() {
+    if (!قائمة_المنشورات) return;
+    while (قائمة_المنشورات.firstChild) قائمة_المنشورات.removeChild(قائمة_المنشورات.firstChild);
+    var ل = قرأ("منشورات", []), i;
+    if (!ل.length) { قائمة_المنشورات.appendChild(el("p", { cls: "ملاحظة_أداة", text: "ما في منشورات لسا. استعمل «الصق وانشر» أو «انشر» واختار «منشورات صالح»." })); return; }
+    for (i = 0; i < ل.length; i++) (function (x, idx) {
+      var kids = [el("b", { text: وقت(x.وقت) + (x.فيديو ? " — فيديو" : "") })];
+      if (x.صورة) kids.push(el("img", { src: x.صورة, alt: "صورة المنشور" }));
+      kids.push(el("div", { text: x.نص || "" }));
+      kids.push(el("button", { type: "button", cls: "زر_أداة", text: "انشره على منصة", on: { click: function () { افتح("انشر", { نص: x.نص }); } } }));
+      kids.push(el("button", { type: "button", cls: "زر_أداة", text: "احذف", on: { click: function () { var a = قرأ("منشورات", []); a.splice(idx, 1); خزن("منشورات", a); رسمالمنشورات(); } } }));
+      قائمة_المنشورات.appendChild(el("div", { cls: "عنصر" }, kids));
+    })(ل[i], i);
+  }
+  بناة["منشورات"] = function (ج) {
+    قائمة_المنشورات = el("div", { id: "قائمة_المنشورات" });
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "منشوراتك داخل صالح" }), قائمة_المنشورات]));
+    var م = قرأ("تطبيق_الملك", []);
+    ج.appendChild(el("p", { cls: "ملاحظة_أداة", text: "وعندك " + م.length + " منشور محفوظ في سجل «تطبيق الملك»." }));
+  };
+  عند_الفتح["منشورات"] = function () { رسمالمنشورات(); };
+
+  // ===== تعديل فيديو =====
+  var ف = { ملف: null, v: null, مدة: 0, ac: null, src: null, gain: null, يصدر: false };
+  function قيمة(id) { var e = document.getElementById(id); return e ? e.value : ""; }
+  function شريط(id, اسم, min, max, step, val, عند) {
+    var r = el("input", { type: "range", id: id, min: String(min), max: String(max), step: String(step), "aria-label": اسم });
+    r.value = String(val);
+    var out = el("span", { style: "min-width:46px;text-align:center", text: String(val) });
+    r.addEventListener("input", function () { out.textContent = r.value; if (عند) عند(); });
+    return el("div", { cls: "صف_أداة" }, [el("label", { "for": id, text: اسم }), r, out]);
+  }
+  function فلترمعاينة() {
+    if (!ف.v) return;
+    var f = "brightness(" + قيمة("ف_سطوع") + "%) contrast(" + قيمة("ف_تباين") + "%)";
+    ف.v.style.filter = f; ف.v.style.webkitFilter = f;
+    ف.v.volume = Math.max(0, Math.min(1, Number(قيمة("ف_صوت")) / 100));
+    ف.v.muted = !!(document.getElementById("ف_كتم") && document.getElementById("ف_كتم").checked);
+    var t = document.getElementById("ف_تعليق_معاينة");
+    if (t) { t.textContent = قيمة("ف_نص"); t.style.fontSize = Math.round(Number(قيمة("ف_حجم")) / 2) + "px"; t.style.top = قيمة("ف_موضع") === "فوق" ? "8%" : ""; t.style.bottom = قيمة("ف_موضع") === "فوق" ? "" : "10%"; }
+  }
+  function صيغةتسجيل() {
+    var l = ["video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"], i;
+    if (!window.MediaRecorder) return "";
+    for (i = 0; i < l.length; i++) { try { if (MediaRecorder.isTypeSupported(l[i])) return l[i]; } catch (e) {} }
+    return "";
+  }
+  function عدلالبكسلات(ctx, w, h, سطوع, تباين) {
+    if (سطوع === 100 && تباين === 100) return;
+    var d = ctx.getImageData(0, 0, w, h), p = d.data, i, b = سطوع / 100, c = تباين / 100;
+    for (i = 0; i < p.length; i += 4) {
+      p[i] = ((p[i] * b - 128) * c + 128); p[i + 1] = ((p[i + 1] * b - 128) * c + 128); p[i + 2] = ((p[i + 2] * b - 128) * c + 128);
+    }
+    ctx.putImageData(d, 0, 0);
+  }
+  function صدرالفيديو() {
+    if (!ف.v || !ف.ملف) { تنبيه("اختار فيديو أول."); return; }
+    if (ف.يصدر) return;
+    var mime = صيغةتسجيل(), cv = document.createElement("canvas");
+    if (!mime || !cv.captureStream) { تنبيه("هالمتصفح ما يقدر يصدّر فيديو. جرب سفاري أو كروم محدّث."); return; }
+    var v = ف.v, بداية = Number(قيمة("ف_بداية")) || 0, نهاية = Number(قيمة("ف_نهاية")) || ف.مدة;
+    if (نهاية <= بداية + 0.2) { تنبيه("النهاية لازم تكون بعد البداية."); return; }
+    var s = Math.min(1, 1280 / Math.max(v.videoWidth || 640, v.videoHeight || 360));
+    cv.width = Math.max(2, Math.round((v.videoWidth || 640) * s / 2) * 2); cv.height = Math.max(2, Math.round((v.videoHeight || 360) * s / 2) * 2);
+    var ctx = cv.getContext("2d"), سطوع = Number(قيمة("ف_سطوع")), تباين = Number(قيمة("ف_تباين"));
+    var يدعمفلتر = typeof ctx.filter === "string";
+    var stream = cv.captureStream(30), كتم = document.getElementById("ف_كتم").checked, حجم_صوت = Number(قيمة("ف_صوت")) / 100;
+    try {
+      if (!كتم && حجم_صوت > 0) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!ف.ac) { ف.ac = new AC(); ف.src = ف.ac.createMediaElementSource(v); ف.gain = ف.ac.createGain(); ف.src.connect(ف.gain); ف.gain.connect(ف.ac.destination); }
+        if (ف.ac.resume) ف.ac.resume();
+        ف.gain.gain.value = حجم_صوت;
+        var dest = ف.ac.createMediaStreamDestination(); ف.gain.connect(dest);
+        var at = dest.stream.getAudioTracks(); if (at.length) stream.addTrack(at[0]);
+        ف.dest = dest;
+      }
+    } catch (eA) {}
+    var قطع = [], rec;
+    try { rec = new MediaRecorder(stream, { mimeType: mime }); } catch (eR) { تنبيه("ما قدرت أبدأ التصدير على هالجهاز."); return; }
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) قطع.push(e.data); };
+    var حالة = document.getElementById("ف_حالة"), نتيجة = document.getElementById("ف_نتيجة");
+    ف.يصدر = true; document.getElementById("ف_تصدير").disabled = true;
+    while (نتيجة.firstChild) نتيجة.removeChild(نتيجة.firstChild);
+    rec.onstop = function () {
+      ف.يصدر = false; document.getElementById("ف_تصدير").disabled = false;
+      try { if (ف.dest) ف.gain.disconnect(ف.dest); } catch (eD) {}
+      var نوع = mime.split(";")[0], امتداد = نوع.indexOf("mp4") >= 0 ? "mp4" : "webm";
+      var blob = new Blob(قطع, { type: نوع }), اسم = "فيديو_صالح." + امتداد;
+      حالة.textContent = "خلص التصدير. الفيديو الأصلي ما تغير.";
+      var url = URL.createObjectURL(blob);
+      نتيجة.appendChild(el("video", { src: url, controls: "controls", playsinline: "playsinline", style: "width:100%;max-height:260px;border-radius:10px" }));
+      نتيجة.appendChild(el("button", { type: "button", cls: "زر_أداة أساسي", id: "ف_تنزيل", text: "نزّل الفيديو", on: { click: function () { نزّل(blob, اسم); } } }));
+      var fileOut = null; try { fileOut = new File([blob], اسم, { type: نوع }); } catch (eF) { fileOut = blob; fileOut.name = اسم; }
+      نتيجة.appendChild(el("button", { type: "button", cls: "زر_أداة", text: "انشره", on: { click: function () { افتح("انشر", { ملف: fileOut, نص: قيمة("ف_نص") }); } } }));
+      window.__فيديو_مصدر = { حجم: blob.size, نوع: نوع };
+    };
+    var نص = قيمة("ف_نص"), حجم_خط = Math.round(Number(قيمة("ف_حجم")) * cv.height / 400), فوق = قيمة("ف_موضع") === "فوق";
+    function ارسم() {
+      if (!ف.يصدر) return;
+      if (يدعمفلتر) ctx.filter = "brightness(" + سطوع + "%) contrast(" + تباين + "%)";
+      ctx.drawImage(v, 0, 0, cv.width, cv.height);
+      if (يدعمفلتر) ctx.filter = "none"; else { try { عدلالبكسلات(ctx, cv.width, cv.height, سطوع, تباين); } catch (eP) {} }
+      if (نص) {
+        ctx.font = "bold " + حجم_خط + "px sans-serif"; ctx.textAlign = "center"; ctx.direction = "rtl";
+        ctx.lineWidth = Math.max(2, حجم_خط / 8); ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.fillStyle = "#fff";
+        var y = فوق ? حجم_خط * 1.4 : cv.height - حجم_خط * 0.8;
+        ctx.strokeText(نص, cv.width / 2, y); ctx.fillText(نص, cv.width / 2, y);
+      }
+      var تقدم = Math.max(0, Math.min(100, Math.round((v.currentTime - بداية) / (نهاية - بداية) * 100)));
+      حالة.textContent = "جاري التصدير… " + تقدم + "٪";
+      if (v.currentTime >= نهاية || v.ended) { try { v.pause(); } catch (e) {} if (rec.state !== "inactive") rec.stop(); return; }
+      (window.requestAnimationFrame || function (f) { return setTimeout(f, 33); })(ارسم);
+    }
+    function ابدأ() {
+      v.removeEventListener("seeked", ابدأ);
+      v.muted = كتم; v.volume = 1;
+      rec.start(250);
+      var p = v.play(); if (p && p.then) p.then(null, function () { تنبيه("اضغط تشغيل على الفيديو عشان يكمل التصدير."); });
+      ارسم();
+    }
+    حالة.textContent = "جاري التحضير…";
+    v.addEventListener("seeked", ابدأ);
+    v.pause();
+    v.currentTime = بداية + 0.001;
+  }
+  بناة["فيديو"] = function (ج) {
+    var ملف = el("input", { type: "file", accept: "video/*", id: "ف_ملف", style: "display:none" });
+    var حاوية = el("div", { cls: "حاوية_فيديو", id: "ف_حاوية" });
+    ملف.addEventListener("change", function () {
+      var f = ملف.files && ملف.files[0]; if (!f) return;
+      ف.ملف = f; ف.ac = null; ف.src = null;
+      while (حاوية.firstChild) حاوية.removeChild(حاوية.firstChild);
+      var v = el("video", { src: URL.createObjectURL(f), controls: "controls", playsinline: "playsinline", "webkit-playsinline": "webkit-playsinline", preload: "auto", id: "ف_فيديو" });
+      ف.v = v;
+      حاوية.appendChild(v); حاوية.appendChild(el("div", { cls: "تعليق_فيديو", id: "ف_تعليق_معاينة" }));
+      v.addEventListener("loadedmetadata", function () {
+        ف.مدة = v.duration && isFinite(v.duration) ? v.duration : 0;
+        var b = document.getElementById("ف_بداية"), n = document.getElementById("ف_نهاية"), m = (Math.floor(ف.مدة * 10) / 10);
+        b.max = String(m); n.max = String(m); b.value = "0"; n.value = String(m);
+        b.nextSibling.textContent = "0"; n.nextSibling.textContent = String(m);
+        document.getElementById("ف_حالة").textContent = "طول الفيديو " + m + " ثانية.";
+        فلترمعاينة();
+      });
+    });
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "الفيديو" }), ملف,
+      el("button", { type: "button", cls: "زر_أداة أساسي", text: "اختار فيديو", on: { click: function () { ملف.click(); } } }),
+      el("p", { cls: "ملاحظة_أداة", text: "الفيديو الأصلي ما يتغير أبداً. التعديل يطلع بنسخة جديدة تنزّلها." }), حاوية]));
+    function قص() { var b = Number(قيمة("ف_بداية")), n = Number(قيمة("ف_نهاية")); if (ف.v && !ف.يصدر) { try { ف.v.currentTime = b; } catch (e) {} } if (n < b) document.getElementById("ف_نهاية").value = String(b); }
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "القص" }), شريط("ف_بداية", "البداية (ثانية)", 0, 0, 0.1, 0, قص), شريط("ف_نهاية", "النهاية (ثانية)", 0, 0, 0.1, 0, قص)]));
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "الصوت" }), شريط("ف_صوت", "مستوى الصوت", 0, 100, 1, 100, فلترمعاينة),
+      el("div", { cls: "صف_أداة" }, [el("input", { type: "checkbox", id: "ف_كتم", on: { change: فلترمعاينة } }), el("label", { "for": "ف_كتم", text: "كتم الصوت" })])]));
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "الإضاءة والألوان" }), شريط("ف_سطوع", "السطوع", 30, 200, 1, 100, فلترمعاينة), شريط("ف_تباين", "التباين", 30, 200, 1, 100, فلترمعاينة)]));
+    var موضع = el("select", { cls: "حقل", id: "ف_موضع", "aria-label": "مكان الكتابة" }, [el("option", { value: "تحت", text: "تحت" }), el("option", { value: "فوق", text: "فوق" })]);
+    موضع.addEventListener("change", فلترمعاينة);
+    var نص = el("input", { type: "text", cls: "حقل", id: "ف_نص", placeholder: "كتابة على الفيديو...", "aria-label": "كتابة على الفيديو", dir: "auto" });
+    نص.addEventListener("input", فلترمعاينة);
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "كتابة على الفيديو" }), نص, موضع, شريط("ف_حجم", "حجم الخط", 16, 80, 1, 36, فلترمعاينة)]));
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "التصدير" }),
+      el("button", { type: "button", cls: "زر_أداة أساسي", id: "ف_تصدير", text: "صدّر الفيديو", on: { click: صدرالفيديو } }),
+      el("p", { cls: "ملاحظة_أداة", id: "ف_حالة", text: "اختار فيديو عشان نبدأ." }),
+      el("p", { cls: "ملاحظة_أداة", text: "أثناء التصدير بيشتغل الفيديو من البداية للنهاية اللي اخترتها، خليه لين يخلص." }),
+      el("div", { id: "ف_نتيجة" })]));
+  };
+
+  // ===== فوتوشوب: صور وخرائط ومخططات =====
+  var ص = { w: 0, h: 0, طبقات: [], نشطة: 0, أداة: "قلم", لون: "#e53935", سمك: 4, تراجع: [], إعادة: [], مترلكلبكسل: 0, نقاط: [], شبكة: false, خطوة: 50, قص: null, سحب: null, عرض: null, ctxعرض: null, عداد: 1 };
+  function لوحة(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+  function نسخلوحة(c) { var n = لوحة(c.width, c.height); n.getContext("2d").drawImage(c, 0, 0); return n; }
+  function مستندجديد(w, h, صورة, اسم) {
+    ص.w = w; ص.h = h; ص.طبقات = []; ص.تراجع = []; ص.إعادة = []; ص.نقاط = []; ص.قص = null; ص.عداد = 1;
+    var أساس = لوحة(w, h), c = أساس.getContext("2d");
+    if (صورة) c.drawImage(صورة, 0, 0, w, h); else { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); }
+    ص.طبقات.push({ اسم: اسم || "الخلفية", cv: أساس, ظاهر: true });
+    ص.طبقات.push({ اسم: "طبقة ١", cv: لوحة(w, h), ظاهر: true });
+    ص.نشطة = 1;
+    ص.عرض.width = w; ص.عرض.height = h;
+    رسمالطبقات(); ارسمالعرض(); حدثالقياس();
+  }
+  function لقطة() {
+    var s = { w: ص.w, h: ص.h, نشطة: ص.نشطة, طبقات: [] }, i;
+    for (i = 0; i < ص.طبقات.length; i++) s.طبقات.push({ اسم: ص.طبقات[i].اسم, ظاهر: ص.طبقات[i].ظاهر, cv: نسخلوحة(ص.طبقات[i].cv) });
+    return s;
+  }
+  function احفظللتراجع() { ص.تراجع.push(لقطة()); if (ص.تراجع.length > 15) ص.تراجع.shift(); ص.إعادة = []; }
+  function استرجع(s) { ص.w = s.w; ص.h = s.h; ص.نشطة = s.نشطة; ص.طبقات = s.طبقات; ص.عرض.width = s.w; ص.عرض.height = s.h; رسمالطبقات(); ارسمالعرض(); }
+  function تراجع() { if (!ص.تراجع.length) return; ص.إعادة.push(لقطة()); استرجع(ص.تراجع.pop()); }
+  function إعادة() { if (!ص.إعادة.length) return; ص.تراجع.push(لقطة()); استرجع(ص.إعادة.pop()); }
+  function مركب(بدون_خلفية_شفافة) {
+    var c = لوحة(ص.w, ص.h), x = c.getContext("2d"), i;
+    for (i = 0; i < ص.طبقات.length; i++) if (ص.طبقات[i].ظاهر) x.drawImage(ص.طبقات[i].cv, 0, 0);
+    return c;
+  }
+  function ارسمالعرض(معاينة) {
+    var x = ص.ctxعرض, i;
+    if (!x || !ص.w) return;
+    x.clearRect(0, 0, ص.w, ص.h);
+    x.fillStyle = "#555"; x.fillRect(0, 0, ص.w, ص.h);
+    for (i = 0; i < ص.طبقات.length; i++) if (ص.طبقات[i].ظاهر) x.drawImage(ص.طبقات[i].cv, 0, 0);
+    var lw = Math.max(1, ص.w / 600);
+    if (ص.شبكة) {
+      var step = ص.مترلكلبكسل ? Math.max(4, 1 / ص.مترلكلبكسل) : ص.خطوة;
+      if (step < 4) step = 4;
+      x.strokeStyle = "rgba(0,150,255,.35)"; x.lineWidth = lw; x.beginPath();
+      for (i = step; i < ص.w; i += step) { x.moveTo(i, 0); x.lineTo(i, ص.h); }
+      for (i = step; i < ص.h; i += step) { x.moveTo(0, i); x.lineTo(ص.w, i); }
+      x.stroke();
+    }
+    if (معاينة) معاينة(x);
+    if (ص.قص) { x.strokeStyle = "#ffeb3b"; x.lineWidth = lw * 2; if (x.setLineDash) x.setLineDash([lw * 6, lw * 4]); x.strokeRect(ص.قص.x, ص.قص.y, ص.قص.w, ص.قص.h); if (x.setLineDash) x.setLineDash([]); }
+    if (ص.نقاط.length) {
+      x.strokeStyle = "#ffd54f"; x.fillStyle = "#ffd54f"; x.lineWidth = lw * 2.5; x.beginPath();
+      for (i = 0; i < ص.نقاط.length; i++) { if (i) x.lineTo(ص.نقاط[i][0], ص.نقاط[i][1]); else x.moveTo(ص.نقاط[i][0], ص.نقاط[i][1]); }
+      if (ص.مغلق) x.closePath();
+      x.stroke();
+      for (i = 0; i < ص.نقاط.length; i++) { x.beginPath(); x.arc(ص.نقاط[i][0], ص.نقاط[i][1], lw * 5, 0, Math.PI * 2); x.fill(); }
+    }
+  }
+  function طبقةنشطة() { return ص.طبقات[ص.نشطة]; }
+  var قائمة_الطبقات = null;
+  function رسمالطبقات() {
+    if (!قائمة_الطبقات) return;
+    while (قائمة_الطبقات.firstChild) قائمة_الطبقات.removeChild(قائمة_الطبقات.firstChild);
+    for (var i = ص.طبقات.length - 1; i >= 0; i--) (function (idx) {
+      var ط = ص.طبقات[idx], صح = el("input", { type: "checkbox", "aria-label": "إظهار " + ط.اسم }); صح.checked = ط.ظاهر;
+      صح.addEventListener("change", function () { ط.ظاهر = صح.checked; ارسمالعرض(); });
+      قائمة_الطبقات.appendChild(el("div", { cls: "طبقة" + (idx === ص.نشطة ? " نشطة" : "") }, [صح,
+        el("span", { text: ط.اسم + (idx === ص.نشطة ? " (شغال عليها)" : ""), on: { click: function () { ص.نشطة = idx; رسمالطبقات(); } } }),
+        el("button", { type: "button", cls: "زر_أداة", text: "فوق", "aria-label": "ارفع الطبقة", on: { click: function () { حركطبقة(idx, 1); } } }),
+        el("button", { type: "button", cls: "زر_أداة", text: "تحت", "aria-label": "نزّل الطبقة", on: { click: function () { حركطبقة(idx, -1); } } })]));
+    })(i);
+  }
+  function حركطبقة(idx, اتجاه) {
+    var j = idx + اتجاه; if (j < 0 || j >= ص.طبقات.length) return;
+    احفظللتراجع();
+    var t = ص.طبقات[idx]; ص.طبقات[idx] = ص.طبقات[j]; ص.طبقات[j] = t;
+    if (ص.نشطة === idx) ص.نشطة = j; else if (ص.نشطة === j) ص.نشطة = idx;
+    رسمالطبقات(); ارسمالعرض();
+  }
+  function أضفطبقة() { احفظللتراجع(); ص.عداد++; ص.طبقات.push({ اسم: "طبقة " + أرقامعربية(ص.عداد), cv: لوحة(ص.w, ص.h), ظاهر: true }); ص.نشطة = ص.طبقات.length - 1; رسمالطبقات(); ارسمالعرض(); }
+  function احذفطبقة() { if (ص.طبقات.length < 2) { تنبيه("لازم تبقى طبقة وحدة على الأقل."); return; } احفظللتراجع(); ص.طبقات.splice(ص.نشطة, 1); ص.نشطة = Math.max(0, ص.نشطة - 1); رسمالطبقات(); ارسمالعرض(); }
+  function أرقامعربية(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(Number(d)); }); }
+  // تعبئة منطقة (لتلوين الغرف): الحدود من الصورة المركبة، واللون ينحط على الطبقة الشغالة
+  function عبّي(x0, y0, لون, سماحية) {
+    x0 = Math.floor(x0); y0 = Math.floor(y0);
+    if (x0 < 0 || y0 < 0 || x0 >= ص.w || y0 >= ص.h) return 0;
+    var W = ص.w, H = ص.h, م = مركب().getContext("2d").getImageData(0, 0, W, H).data;
+    var k0 = (y0 * W + x0) * 4, r0 = م[k0], g0 = م[k0 + 1], b0 = م[k0 + 2], a0 = م[k0 + 3], tol = سماحية == null ? 48 : سماحية;
+    var قناع = new Uint8Array(W * H), stack = [x0, y0], n = 0;
+    function يشبه(p) { var k = p * 4; return Math.abs(م[k] - r0) + Math.abs(م[k + 1] - g0) + Math.abs(م[k + 2] - b0) + Math.abs(م[k + 3] - a0) <= tol * 3; }
+    while (stack.length) {
+      var y = stack.pop(), x = stack.pop(), p = y * W + x;
+      while (x >= 0 && !قناع[p] && يشبه(p)) { x--; p--; }
+      x++; p++;
+      var فوق = false, تحت = false;
+      while (x < W && !قناع[p] && يشبه(p)) {
+        قناع[p] = 1; n++;
+        if (y > 0) { if (!قناع[p - W] && يشبه(p - W)) { if (!فوق) { stack.push(x, y - 1); فوق = true; } } else فوق = false; }
+        if (y < H - 1) { if (!قناع[p + W] && يشبه(p + W)) { if (!تحت) { stack.push(x, y + 1); تحت = true; } } else تحت = false; }
+        x++; p++;
+      }
+    }
+    var ctx = طبقةنشطة().cv.getContext("2d"), d = ctx.getImageData(0, 0, W, H), q = d.data, rgb = لونإلىأرقام(لون), i;
+    for (i = 0; i < قناع.length; i++) if (قناع[i]) { q[i * 4] = rgb[0]; q[i * 4 + 1] = rgb[1]; q[i * 4 + 2] = rgb[2]; q[i * 4 + 3] = 255; }
+    ctx.putImageData(d, 0, 0);
+    return n;
+  }
+  function لونإلىأرقام(h) { h = String(h || "#000").replace("#", ""); if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2); var n = parseInt(h, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function ضبطالطبقة(سطوع, تباين, تشبع) {
+    احفظللتراجع();
+    var ctx = طبقةنشطة().cv.getContext("2d"), d = ctx.getImageData(0, 0, ص.w, ص.h), p = d.data, i;
+    var b = سطوع * 2.55, ct = تباين * 2.55, f = (259 * (ct + 255)) / (255 * (259 - ct)), s = 1 + تشبع / 100;
+    for (i = 0; i < p.length; i += 4) {
+      var r = f * (p[i] + b - 128) + 128, g = f * (p[i + 1] + b - 128) + 128, bl = f * (p[i + 2] + b - 128) + 128;
+      var gray = 0.299 * r + 0.587 * g + 0.114 * bl;
+      p[i] = gray + (r - gray) * s; p[i + 1] = gray + (g - gray) * s; p[i + 2] = gray + (bl - gray) * s;
+    }
+    ctx.putImageData(d, 0, 0); ارسمالعرض();
+  }
+  function دوّر() {
+    احفظللتراجع();
+    var i, w = ص.w, h = ص.h;
+    for (i = 0; i < ص.طبقات.length; i++) {
+      var n = لوحة(h, w), x = n.getContext("2d");
+      x.translate(h, 0); x.rotate(Math.PI / 2); x.drawImage(ص.طبقات[i].cv, 0, 0);
+      ص.طبقات[i].cv = n;
+    }
+    ص.w = h; ص.h = w; ص.عرض.width = ص.w; ص.عرض.height = ص.h; ص.نقاط = []; ص.قص = null; ارسمالعرض(); حدثالقياس();
+  }
+  function طبّقالقص() {
+    var r = ص.قص; if (!r || r.w < 4 || r.h < 4) { تنبيه("ارسم مستطيل القص على الصورة أول."); return; }
+    احفظللتراجع();
+    var x = Math.round(r.x), y = Math.round(r.y), w = Math.round(r.w), h = Math.round(r.h), i;
+    for (i = 0; i < ص.طبقات.length; i++) { var n = لوحة(w, h); n.getContext("2d").drawImage(ص.طبقات[i].cv, -x, -y); ص.طبقات[i].cv = n; }
+    ص.w = w; ص.h = h; ص.عرض.width = w; ص.عرض.height = h; ص.قص = null; ص.نقاط = []; ارسمالعرض(); حدثالقياس();
+  }
+  // القياس
+  function بعد(a, b) { var dx = a[0] - b[0], dy = a[1] - b[1]; return Math.sqrt(dx * dx + dy * dy); }
+  function مساحةبكسل(ن) { var s = 0, i, j; for (i = 0; i < ن.length; i++) { j = (i + 1) % ن.length; s += ن[i][0] * ن[j][1] - ن[j][0] * ن[i][1]; } return Math.abs(s) / 2; }
+  function نسق(n) { return (Math.round(n * 100) / 100).toString(); }
+  function حدثالقياس() {
+    var o = document.getElementById("نتيجة_القياس"), ن = ص.نقاط, م = ص.مترلكلبكسل, i, طول = 0;
+    if (!o) return;
+    var س = document.getElementById("حالة_المقياس");
+    if (س) س.textContent = م ? "المقياس: كل ١٠٠ بكسل = " + نسق(م * 100) + " متر" : "ما حددت مقياس لسا (القياس بيطلع بالبكسل).";
+    if (ن.length < 2) { o.textContent = ن.length ? "اكبس نقطة ثانية." : "اكبس على الصورة نقطتين عشان تقيس المسافة، وأكثر من نقطتين للمساحة."; return; }
+    for (i = 1; i < ن.length; i++) طول += بعد(ن[i - 1], ن[i]);
+    var نص = "الطول: " + (م ? نسق(طول * م) + " متر" : Math.round(طول) + " بكسل");
+    if (ن.length >= 3 && ص.مغلق) { var a = مساحةبكسل(ن); نص += " — المساحة: " + (م ? نسق(a * م * م) + " متر مربع" : Math.round(a) + " بكسل مربع"); }
+    o.textContent = نص;
+  }
+  function ثبّتالمقياس() {
+    var بكسل = Number(قيمة("مقياس_بكسل")), متر = Number(قيمة("مقياس_متر"));
+    if (!(بكسل > 0 && متر > 0)) { تنبيه("اكتب أرقام صحيحة للمقياس."); return; }
+    ص.مترلكلبكسل = متر / بكسل; حدثالقياس(); ارسمالعرض();
+  }
+  function عايرمنخط() {
+    if (ص.نقاط.length < 2) { تنبيه("ارسم بأداة القياس خط على شي طوله معروف (مثل باب أو جدار) أول."); return; }
+    var طول = بعد(ص.نقاط[0], ص.نقاط[1]), م = Number(قيمة("طول_حقيقي"));
+    if (!(م > 0)) { تنبيه("اكتب الطول الحقيقي بالمتر."); return; }
+    ص.مترلكلبكسل = م / طول;
+    document.getElementById("مقياس_بكسل").value = "100"; document.getElementById("مقياس_متر").value = نسق(ص.مترلكلبكسل * 100);
+    تنبيه("تمام، ضبطت المقياس."); حدثالقياس();
+  }
+  function ارسمالقياسعلىالطبقة() {
+    if (ص.نقاط.length < 2) return;
+    احفظللتراجع();
+    var x = طبقةنشطة().cv.getContext("2d"), ن = ص.نقاط, i, lw = Math.max(2, ص.w / 400);
+    x.strokeStyle = ص.لون; x.lineWidth = lw; x.beginPath(); x.moveTo(ن[0][0], ن[0][1]);
+    for (i = 1; i < ن.length; i++) x.lineTo(ن[i][0], ن[i][1]);
+    if (ص.مغلق) x.closePath(); x.stroke();
+    var o = document.getElementById("نتيجة_القياس").textContent.replace(/^الطول: /, "");
+    x.font = "bold " + Math.round(lw * 7) + "px sans-serif"; x.fillStyle = ص.لون; x.direction = "rtl"; x.textAlign = "center";
+    x.fillText(o, (ن[0][0] + ن[ن.length - 1][0]) / 2, (ن[0][1] + ن[ن.length - 1][1]) / 2 - lw * 4);
+    ارسمالعرض();
+  }
+  // الرسم بالإصبع أو الماوس
+  function موقع(e) {
+    var r = ص.عرض.getBoundingClientRect(), t = e.touches && e.touches.length ? e.touches[0] : (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e);
+    return [(t.clientX - r.left) / r.width * ص.w, (t.clientY - r.top) / r.height * ص.h];
+  }
+  function عندالضغط(p) {
+    var أ = ص.أداة, ctx = طبقةنشطة().cv.getContext("2d");
+    if (أ === "قياس") { if (ص.مغلق) { ص.نقاط = []; ص.مغلق = false; } ص.نقاط.push(p); حدثالقياس(); ارسمالعرض(); return; }
+    if (أ === "تعبئة") { احفظللتراجع(); var n = عبّي(p[0], p[1], ص.لون); ارسمالعرض(); if (!n) تنبيه("اكبس داخل الصورة."); return; }
+    if (أ === "نص") {
+      var t = window.prompt("اكتب النص:", "");
+      if (!t) return;
+      احفظللتراجع(); ctx.font = "bold " + Math.round(ص.سمك * 6 + 10) + "px sans-serif"; ctx.fillStyle = ص.لون; ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, p[0], p[1]); ارسمالعرض(); return;
+    }
+    if (أ === "قص") { ص.سحب = { من: p }; ص.قص = { x: p[0], y: p[1], w: 0, h: 0 }; return; }
+    احفظللتراجع();
+    ص.سحب = { من: p, آخر: p };
+    if (أ === "قلم" || أ === "ممحاة") {
+      ctx.globalCompositeOperation = أ === "ممحاة" ? "destination-out" : "source-over";
+      ctx.strokeStyle = ص.لون; ctx.lineWidth = أ === "ممحاة" ? ص.سمك * 4 : ص.سمك; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + 0.01, p[1] + 0.01); ctx.stroke();
+      ctx.globalCompositeOperation = "source-over"; ارسمالعرض();
+    }
+  }
+  function ارسمشكل(ctx, أ, a, b) {
+    ctx.strokeStyle = ص.لون; ctx.lineWidth = ص.سمك; ctx.lineCap = "round";
+    ctx.beginPath();
+    if (أ === "خط") { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+    else if (أ === "مستطيل") ctx.rect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+    else if (أ === "دائرة") ctx.arc(a[0], a[1], بعد(a, b), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  function عندالتحريك(p) {
+    var س = ص.سحب, أ = ص.أداة; if (!س) return;
+    if (أ === "قلم" || أ === "ممحاة") {
+      var ctx = طبقةنشطة().cv.getContext("2d");
+      ctx.globalCompositeOperation = أ === "ممحاة" ? "destination-out" : "source-over";
+      ctx.strokeStyle = ص.لون; ctx.lineWidth = أ === "ممحاة" ? ص.سمك * 4 : ص.سمك; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(س.آخر[0], س.آخر[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+      ctx.globalCompositeOperation = "source-over";
+      س.آخر = p; ارسمالعرض(); return;
+    }
+    if (أ === "قص") { ص.قص = { x: Math.min(س.من[0], p[0]), y: Math.min(س.من[1], p[1]), w: Math.abs(p[0] - س.من[0]), h: Math.abs(p[1] - س.من[1]) }; ارسمالعرض(); return; }
+    س.آخر = p; ارسمالعرض(function (x) { ارسمشكل(x, أ, س.من, p); });
+  }
+  function عندالرفع() {
+    var س = ص.سحب, أ = ص.أداة; ص.سحب = null; if (!س) return;
+    if (أ === "خط" || أ === "مستطيل" || أ === "دائرة") { ارسمشكل(طبقةنشطة().cv.getContext("2d"), أ, س.من, س.آخر); ارسمالعرض(); }
+  }
+  function اربطالمؤشر(cv) {
+    var شغال = false;
+    function d(e) { if (!ص.w) return; شغال = true; if (e.preventDefault) e.preventDefault(); عندالضغط(موقع(e)); }
+    function m(e) { if (!شغال) return; if (e.preventDefault) e.preventDefault(); عندالتحريك(موقع(e)); }
+    function u(e) { if (!شغال) return; شغال = false; عندالرفع(); }
+    if (window.PointerEvent) {
+      cv.addEventListener("pointerdown", function (e) { try { cv.setPointerCapture(e.pointerId); } catch (x) {} d(e); });
+      cv.addEventListener("pointermove", m); cv.addEventListener("pointerup", u); cv.addEventListener("pointercancel", u);
+    } else {
+      cv.addEventListener("touchstart", d); cv.addEventListener("touchmove", m); cv.addEventListener("touchend", u);
+      cv.addEventListener("mousedown", d); window.addEventListener("mousemove", m); window.addEventListener("mouseup", u);
+    }
+  }
+  function صدّرالصورة(cb) {
+    var c = مركب();
+    if (c.toBlob) c.toBlob(function (b) { cb(b); }, "image/png");
+    else { var u = c.toDataURL("image/png"), bin = atob(u.split(",")[1]), a = new Uint8Array(bin.length), i; for (i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); cb(new Blob([a], { type: "image/png" })); }
+  }
+  var أزرار_الأدوات = {};
+  function اختارأداة(أ) {
+    ص.أداة = أ; var k;
+    for (k in أزرار_الأدوات) if (أزرار_الأدوات.hasOwnProperty(k)) أزرار_الأدوات[k].className = "زر_أداة" + (k === أ ? " نشط" : "");
+    var ق = document.getElementById("صندوق_القياس"); if (ق) ق.style.display = أ === "قياس" ? "block" : "none";
+    var قص = document.getElementById("زر_طبق_القص"); if (قص) قص.style.display = أ === "قص" ? "inline-block" : "none";
+  }
+  بناة["فوتوشوب"] = function (ج) {
+    var ملف = el("input", { type: "file", accept: "image/*", id: "ص_ملف", style: "display:none" });
+    ملف.addEventListener("change", function () {
+      var f = ملف.files && ملف.files[0]; if (!f) return;
+      var img = new Image();
+      img.onload = function () { var s = Math.min(1, 2048 / Math.max(img.width, img.height)); مستندجديد(Math.round(img.width * s), Math.round(img.height * s), img, "الصورة"); };
+      img.onerror = function () { تنبيه("ما قدرت أفتح هالصورة."); };
+      img.src = URL.createObjectURL(f);
+    });
+    ج.appendChild(el("div", { cls: "شريط_أدوات" }, [ملف,
+      el("button", { type: "button", cls: "زر_أداة أساسي", text: "افتح صورة أو خريطة", on: { click: function () { ملف.click(); } } }),
+      el("button", { type: "button", cls: "زر_أداة", id: "ص_جديد", text: "لوحة مخطط جديدة", on: { click: function () { مستندجديد(1200, 800, null, "الخلفية"); ص.شبكة = true; document.getElementById("ص_شبكة").checked = true; ارسمالعرض(); } } })]));
+    ص.عرض = el("canvas", { id: "لوحة_الفوتوشوب", "aria-label": "لوحة الرسم" });
+    ص.ctxعرض = ص.عرض.getContext("2d");
+    اربطالمؤشر(ص.عرض);
+    ج.appendChild(el("div", { cls: "لوحة_رسم" }, [ص.عرض]));
+    var أدوات = [["قلم", "قلم"], ["ممحاة", "ممحاة"], ["خط", "خط"], ["مستطيل", "مستطيل"], ["دائرة", "دائرة"], ["نص", "نص"], ["تعبئة", "تلوين منطقة"], ["قياس", "قياس"], ["قص", "قص"]];
+    var شريط_أ = el("div", { cls: "شريط_أدوات" });
+    for (var i = 0; i < أدوات.length; i++) (function (x) {
+      var b = el("button", { type: "button", cls: "زر_أداة", id: "أداة_" + x[0], text: x[1], on: { click: function () { اختارأداة(x[0]); } } });
+      أزرار_الأدوات[x[0]] = b; شريط_أ.appendChild(b);
+    })(أدوات[i]);
+    var قصزر = el("button", { type: "button", cls: "زر_أداة أساسي", id: "زر_طبق_القص", text: "طبّق القص", style: "display:none", on: { click: طبّقالقص } });
+    شريط_أ.appendChild(قصزر);
+    ج.appendChild(شريط_أ);
+    var لون = el("input", { type: "color", id: "ص_لون", value: ص.لون, "aria-label": "اللون" });
+    لون.addEventListener("input", function () { ص.لون = لون.value; });
+    var سمك = el("input", { type: "range", id: "ص_سمك", min: "1", max: "40", value: String(ص.سمك), "aria-label": "السماكة" });
+    سمك.addEventListener("input", function () { ص.سمك = Number(سمك.value); });
+    var شبكة = el("input", { type: "checkbox", id: "ص_شبكة" });
+    شبكة.addEventListener("change", function () { ص.شبكة = شبكة.checked; ارسمالعرض(); });
+    ج.appendChild(el("div", { cls: "صف_أداة" }, [el("label", { "for": "ص_لون", text: "اللون" }), لون, el("label", { "for": "ص_سمك", text: "السماكة", style: "margin-right:10px" }), سمك, شبكة, el("label", { "for": "ص_شبكة", text: "شبكة" })]));
+    ج.appendChild(el("div", { cls: "شريط_أدوات" }, [
+      el("button", { type: "button", cls: "زر_أداة", id: "ص_تراجع", text: "تراجع", on: { click: تراجع } }),
+      el("button", { type: "button", cls: "زر_أداة", id: "ص_إعادة", text: "إعادة", on: { click: إعادة } }),
+      el("button", { type: "button", cls: "زر_أداة", id: "ص_تدوير", text: "دوّر ٩٠°", on: { click: دوّر } }),
+      el("button", { type: "button", cls: "زر_أداة أساسي", id: "ص_تصدير", text: "احفظ الصورة", on: { click: function () { if (!ص.w) return; صدّرالصورة(function (b) { نزّل(b, "صورة_صالح.png"); }); } } }),
+      el("button", { type: "button", cls: "زر_أداة", text: "انشرها", on: { click: function () { if (!ص.w) return; صدّرالصورة(function (b) { var f; try { f = new File([b], "صورة_صالح.png", { type: "image/png" }); } catch (e) { f = b; } افتح("انشر", { ملف: f }); }); } } })]));
+    ج.appendChild(el("div", { cls: "صندوق", id: "صندوق_القياس", style: "display:none" }, [el("h3", { text: "القياس بالمتر" }),
+      el("p", { cls: "نتيجة_قياس", id: "نتيجة_القياس" }), el("p", { cls: "ملاحظة_أداة", id: "حالة_المقياس" }),
+      el("div", { cls: "صف_أداة" }, [el("label", { text: "كل" }), el("input", { type: "number", cls: "حقل", id: "مقياس_بكسل", value: "100", style: "width:90px", "aria-label": "عدد البكسلات" }), el("label", { text: "بكسل =" }), el("input", { type: "number", cls: "حقل", id: "مقياس_متر", value: "1", step: "any", style: "width:90px", "aria-label": "عدد الأمتار" }), el("label", { text: "متر" }),
+        el("button", { type: "button", cls: "زر_أداة", id: "زر_ثبت_المقياس", text: "ثبّت المقياس", on: { click: ثبّتالمقياس } })]),
+      el("div", { cls: "صف_أداة" }, [el("label", { text: "أو: طول أول خط بالحقيقة" }), el("input", { type: "number", cls: "حقل", id: "طول_حقيقي", step: "any", style: "width:90px", "aria-label": "الطول الحقيقي بالمتر" }), el("label", { text: "متر" }),
+        el("button", { type: "button", cls: "زر_أداة", text: "عاير", on: { click: عايرمنخط } })]),
+      el("button", { type: "button", cls: "زر_أداة", id: "زر_احسب_المساحة", text: "سكّر الشكل واحسب المساحة", on: { click: function () { if (ص.نقاط.length < 3) { تنبيه("حط ٣ نقاط أو أكثر."); return; } ص.مغلق = true; حدثالقياس(); ارسمالعرض(); } } }),
+      el("button", { type: "button", cls: "زر_أداة", text: "ارسم القياس على الطبقة", on: { click: ارسمالقياسعلىالطبقة } }),
+      el("button", { type: "button", cls: "زر_أداة", text: "امسح القياس", on: { click: function () { ص.نقاط = []; ص.مغلق = false; حدثالقياس(); ارسمالعرض(); } } })]));
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "تعديل الطبقة الشغالة" }),
+      شريط("ص_سطوع", "السطوع", -100, 100, 1, 0), شريط("ص_تباين", "التباين", -100, 100, 1, 0), شريط("ص_تشبع", "تشبع الألوان", -100, 100, 1, 0),
+      el("button", { type: "button", cls: "زر_أداة أساسي", id: "ص_طبق_الضبط", text: "طبّق", on: { click: function () { if (!ص.w) return; ضبطالطبقة(Number(قيمة("ص_سطوع")), Number(قيمة("ص_تباين")), Number(قيمة("ص_تشبع"))); } } })]));
+    قائمة_الطبقات = el("div", { id: "قائمة_الطبقات" });
+    ج.appendChild(el("div", { cls: "صندوق" }, [el("h3", { text: "الطبقات" }), قائمة_الطبقات,
+      el("button", { type: "button", cls: "زر_أداة", id: "ص_طبقة_جديدة", text: "طبقة جديدة", on: { click: أضفطبقة } }),
+      el("button", { type: "button", cls: "زر_أداة", text: "احذف الطبقة الشغالة", on: { click: احذفطبقة } })]));
+    ج.appendChild(el("p", { cls: "ملاحظة_أداة", text: "لتلوين غرف المخطط: اختار «تلوين منطقة» واللون، واكبس داخل الغرفة. للقياس: ثبّت المقياس (مثلاً كل ١٠٠ بكسل = ١ متر) واكبس على النقاط." }));
+    اختارأداة("قلم");
+    مستندجديد(1200, 800, null, "الخلفية");
+  };
+
+  // ===== فتح الأدوات بالكلام =====
+  function طبع(s) { return String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[؟?!.,،]/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); }
+  function نية(q) {
+    var s = طبع(q), فتح = /^(افتح|افتحي|افتحلي|افتح لي|شغل|شغلي|ودني|وديني|روح|روح علي|اعرض|ابي|ابغي|بدي|اريد|خذني)\s/.test(s) || s.split(" ").length <= 2;
+    if (!فتح) return null;
+    if (/فوتوشوب|تعديل الصور|عدل الصور|تعديل صوره|عدل صوره|المخطط|الخرايط|خريطه|خرائط|مخطط/.test(s)) return { اسم: "فوتوشوب", نص: "تفضل، فتحت لك الفوتوشوب." };
+    if (/فيديو|الفيديو/.test(s)) return { اسم: "فيديو", نص: "تفضل، فتحت لك تعديل الفيديو." };
+    if (/حساباتي|حساباتي|الحسابات|حسابات/.test(s)) return { اسم: "حسابات", نص: "تفضل، هذي حساباتك كلها بمكان واحد." };
+    if (/منشورات صالح|منشوراتي|المنشورات/.test(s)) return { اسم: "منشورات", نص: "تفضل، هذي منشورات صالح." };
+    if (/الصق|اللصق/.test(s)) return { اسم: "الصق", نص: "تفضل، الصق اللي تبيه هنا." };
+    if (/^(انشر|النشر|مركز النشر)$/.test(s) || /(افتح|شغل|ودني|وديني|ابي|بدي)\s+(ال)?نشر/.test(s) || /مركز النشر/.test(s)) return { اسم: "انشر", نص: "تفضل، فتحت لك مركز النشر." };
+    if (/^(الادوات|ادوات|ادوات صالح)$/.test(s) || /(افتح|ابي|بدي)\s+(ال)?ادوات/.test(s)) return { اسم: "قائمة", نص: "تفضل، هذي أدوات صالح." };
+    return null;
+  }
+
+  // ===== استقبال مشاركة من تطبيق ثاني (?text= / ?url=) =====
+  function استقبلالمشاركة() {
+    try {
+      var q = String(location.search || ""), out = {}, parts, i, kv;
+      if (!/(^|[?&])(text|url|title)=/.test(q)) return;
+      parts = q.replace(/^\?/, "").split("&");
+      for (i = 0; i < parts.length; i++) { kv = parts[i].split("="); if (kv.length > 1) out[kv[0]] = decodeURIComponent(kv[1].replace(/\+/g, " ")); }
+      var نص = [out.title, out.text, out.url].filter(function (x) { return !!x; }).join("\n");
+      if (نص) setTimeout(function () { افتح("الصق", { نص: نص }); }, 400);
+    } catch (e) {}
+  }
+  // ملف التطبيق (للأندرويد: يظهر صالح في قائمة «مشاركة») — بس على الاستضافة اللي فيها الملف
+  try {
+    if (/github\.io$/.test(location.hostname || "")) {
+      var lk = document.createElement("link"); lk.rel = "manifest"; lk.href = "manifest.webmanifest"; document.head.appendChild(lk);
+    }
+  } catch (eM) {}
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", استقبلالمشاركة); else استقبلالمشاركة();
+
+  window.صالح_أدوات = {
+    افتح: افتح, سكر: سكر, نية: نية, الحالية: function () { return الحالية; },
+    _اختبار: { ص: ص, عبّي: عبّي, مستندجديد: مستندجديد, مساحةبكسل: مساحةبكسل, انشرعلى: انشرعلى, قرأ: قرأ, منصات: منصات, ضبطالطبقة: ضبطالطبقة, دوّر: دوّر, تراجع: تراجع, إعادة: إعادة, حدثالقياس: حدثالقياس, صيغةتسجيل: صيغةتسجيل }
+  };
+})();
 </script>
 <script>
 (function () {
@@ -2094,7 +3079,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
     آخر_كلام = text || "";
     if (وضع_الصوت === "مكتوم" || !hasTTS()) { log("tts-skip", وضع_الصوت === "مكتوم" ? "muted" : "no-tts"); speechDone(!!عينة); return; }
     var clean = V && V.stripSpeakText ? V.stripSpeakText(text) : String(text || "");
-    var chunks = V && V.chunkText ? V.chunkText(clean, 160) : [clean];
+    var chunks = V && V.chunkForSpeech ? V.chunkForSpeech(clean) : (V && V.chunkText ? V.chunkText(clean, 160) : [clean]);
     if (!chunks.length) { speechDone(!!عينة); return; }
     if (!عينة) نصيحةالصامت();
     var micWas = !!(mic.rec || rec2.active);
@@ -2105,7 +3090,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
     var g = tts.gen;
     if (tts.startTimer) { clearTimeout(tts.startTimer); tts.startTimer = null; }
     if (mustCancel) { log("cancel", "new-reply"); try { speechSynthesis.cancel(); } catch (eC) {} }
-    tts.active = true; tts.chunks = chunks; tts.i = 0; tts.lang = lang || "ar"; tts.sample = !!عينة; tts.force = فرض_صوت || ""; tts.retried = {};
+    tts.active = true; tts.queued = {}; tts.tok = {}; tts.chunks = chunks; tts.i = 0; tts.lang = lang || "ar"; tts.sample = !!عينة; tts.force = فرض_صوت || ""; tts.retried = {};
     آخر_كلام = clean;
     setSpeakingUI(true);
     log("tts-begin", chunks.length + " chunks", clean.length + " chars");
@@ -2119,10 +3104,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
     if (V && V.waitForVoices) V.waitForVoices(speechSynthesis, 700, go);
     else { var vs = []; try { vs = speechSynthesis.getVoices() || []; } catch (e4) {} go(vs); }
   }
-  function speakChunk(g, i) {
+  function speakChunk(g, i, ahead) {
     if (g !== tts.gen) return;
     if (i >= tts.chunks.length) { finishSpeech(g); return; }
-    tts.i = i;
+    if (!ahead) tts.i = i;
     var txt = tts.chunks[i];
     var u = new SpeechSynthesisUtterance(txt);
     u.lang = V && V.langToBcp47 ? V.langToBcp47(tts.lang) : "ar-SA";
@@ -2133,9 +3118,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
       if (!voice && V && V.pickVoice) voice = V.pickVoice(tts.voices, tts.lang, وضع_الصوت);
     } catch (eV) { voice = null; }
     if (voice) { u.voice = voice; if (named && voice.lang) u.lang = voice.lang; }
-    if (named) u.pitch = 1;
-    else if (وضع_الصوت === "بنت") u.pitch = voice ? 1.05 : 1.2; else u.pitch = voice ? 0.95 : 0.8;
+    // v19: صوت طبيعي: ما نلعب بالطبقة إذا لقينا صوت مناسب، وسرعة عادية
+    if (named || voice) u.pitch = 1;
+    else u.pitch = وضع_الصوت === "بنت" ? 1.15 : 0.9;
     u.rate = 1; u.volume = 1;
+    tts.queued[i] = true;
+    if (!tts.tok) tts.tok = {};
+    var tok = (tts.tok[i] = (tts.tok[i] || 0) + 1);
+    function قديم() { return tok !== tts.tok[i]; }
     utts.push(u);
     if (utts.length > 60) utts.splice(0, utts.length - 60);
     var done = false, started = false, fb = null, waited = 0, fbMs = V && V.chunkFallbackMs ? V.chunkFallbackMs(txt) : txt.length * 120 + 3000;
@@ -2144,12 +3134,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
       done = true;
       if (fb) { clearTimeout(fb); fb = null; }
       if (why !== "onend") log("advance", i, why);
+      if (i + 1 < tts.chunks.length && tts.queued[i + 1] && why === "onend") { tts.i = i + 1; return; }
+      if (i + 1 < tts.chunks.length && tts.queued[i + 1]) { tts.queued[i + 1] = false; try { speechSynthesis.cancel(); } catch (eQ) {} }
       speakChunk(g, i + 1);
     }
     function armFb(ms) {
       fb = setTimeout(function () {
         fb = null;
-        if (done || g !== tts.gen) return;
+        if (done || g !== tts.gen || قديم()) return;
         var sp = false;
         try { sp = !!speechSynthesis.speaking; } catch (e) {}
         waited += ms;
@@ -2158,19 +3150,25 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
       }, ms);
     }
     u.onstart = function () {
+      if (قديم()) return;
       started = true; speechOK = true; speechConfirmed = true;
+      if (ahead) { tts.i = i; if (!fb) armFb(fbMs); }
       log("onstart", i, txt.length);
       if (!tts.sample) حالةالصوت("");
       if (i === 0 && tts.startTimer) { clearTimeout(tts.startTimer); tts.startTimer = null; }
       if (g === tts.gen) setLine("say", txt);
+      // v19: نجهّز الجملة الجاية بالطابور من الحين عشان ما يصير سكوت بين الجمل
+      if (g === tts.gen && i + 1 < tts.chunks.length && !tts.queued[i + 1]) speakChunk(g, i + 1, true);
     };
     u.onend = function () {
+      if (قديم()) return;
       log("onend", i);
       if (g !== tts.gen) return;
       next("onend");
     };
     u.onerror = function (ev) {
       var er = ev && ev.error ? ev.error : "";
+      if (قديم()) return;
       log("onerror", i, er);
       if (g !== tts.gen || done) return;
       if (!started && !tts.retried[i] && er !== "canceled" && er !== "interrupted") {
@@ -2187,7 +3185,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
       try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (eR) {}
       speechSynthesis.speak(u);
     } catch (eSp) { log("speak-throw", eSp && eSp.message); next("throw"); return; }
-    armFb(fbMs);
+    if (!ahead) armFb(fbMs);
     if (i === 0) {
       tts.startTimer = setTimeout(function () {
         tts.startTimer = null;
@@ -2856,6 +3854,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
   if ($("إغلاق_الإعدادات")) $("إغلاق_الإعدادات").addEventListener("click", سكّرالأوراق);
   if ($("إغلاق_التذكير")) $("إغلاق_التذكير").addEventListener("click", سكّرالأوراق);
   if ($("زر_تذكير")) $("زر_تذكير").addEventListener("click", function () { primeSpeech(); افتحورقة("تذكير"); });
+  if ($("زر_أدوات")) $("زر_أدوات").addEventListener("click", function () { primeSpeech(); سكّرالأوراق(); if (window.صالح_أدوات) window.صالح_أدوات.افتح("قائمة"); });
   if ($("زر_إعدادات")) $("زر_إعدادات").addEventListener("click", function () {
     primeSpeech();
     if (الإعداداتمفتوحة()) { سكّرالأوراق(); return; }
@@ -3043,6 +4042,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
     var f = $("النموذج");
     if (f && f.className.indexOf("كتابة") >= 0 && !trim(نص.value)) f.className = "";
   }
+  var بانتظار_حفظ = "", تكملة = "", مفتاح_اللقب = "صالح_لقب";
+  function بدايةاللقب() { return lsGet(مفتاح_اللقب) === "الملك" ? "يا الملك، " : ""; }
+  function احفظمعلومة(معلومة, cb) {
+    var online = navigator.onLine !== false;
+    try {
+      صالح.ask("احفظ " + معلومة, online).then(function (res) {
+        persist();
+        if (الإعداداتمفتوحة()) رسم_الذاكرة();
+        cb(res && res.id === "mem_save" ? "حفظتها: «" + معلومة + "»." : (res && res.text ? res.text : "حفظتها."));
+      }, function () { cb("ما قدرت أحفظها هالمرة."); });
+    } catch (eM) { cb("ما قدرت أحفظها هالمرة."); }
+  }
   function رد(text, lang, sources) {
     add("صالح", text, sources);
     try { speakReply(text, lang); } catch (e) { pendingReply = false; }
@@ -3061,12 +4072,42 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
     var f = $("النموذج"); if (f) f.className = "";
     if (lineKind === "hear") setLine("hint", "…");
     try { if (صالح.detectLang) آخر_لغة = صالح.detectLang(q) || آخر_لغة || "ar"; } catch (e0) {}
+    // ===== v19: قواعد الحوار =====
+    var yn = V && V.yesNo ? V.yesNo(q) : "";
+    if (بانتظار_حفظ && yn) {
+      var معلومة = بانتظار_حفظ; بانتظار_حفظ = "";
+      if (yn === "yes") { احفظمعلومة(معلومة, function (txt) { رد(txt + " وما بنساها.", "ar"); }); }
+      else رد("تمام، ما حفظتها. إذا غيرت رأيك قلي «احفظها».", "ar");
+      return;
+    }
+    بانتظار_حفظ = "";
+    if (تكملة && yn) {
+      var بقية = تكملة; تكملة = "";
+      if (yn === "yes") { var cv = V.conversational(بقية, "more", "ar"); تكملة = cv.more; رد(cv.text, "ar"); }
+      else رد("تمام. شو حاب نحكي فيه هلق؟", "ar");
+      return;
+    }
+    تكملة = "";
+    if (V && V.kingTitleIntent && V.kingTitleIntent(q)) {
+      lsSet(مفتاح_اللقب, "الملك");
+      احفظمعلومة("أنا الملك", function () { رد("أمرك يا الملك، حفظتها: إنت الملك، ومن اليوم بناديك فيها.", "ar"); });
+      return;
+    }
     var sp = null;
     try {
       sp = V && V.specialIntent ? V.specialIntent(q, { lang: آخر_لغة, verified: Date.now() < verifiedUntil, ownerName: مظهر.ownerName, persona: شخصية(), now: Date.now() }) : null;
     } catch (eS) { sp = null; }
     if (!sp && !typed && V && V.looseVoice) {
       try { var lv = V.looseVoice(q, أصواتالجهاز()); if (lv) sp = { id: "voice", cmd: { type: "name", name: lv.name } }; } catch (eLv) {}
+    }
+    if (!sp && window.صالح_أدوات && window.صالح_أدوات.نية) {
+      var أداة = window.صالح_أدوات.نية(q);
+      if (أداة) { رد(أداة.نص, "ar"); setTimeout(function () { window.صالح_أدوات.افتح(أداة.اسم); }, 300); return; }
+    }
+    if (!sp && V && V.isFactStatement && V.isFactStatement(q)) {
+      بانتظار_حفظ = q;
+      رد(بدايةاللقب() + "حلو إنك قلت لي. بدك أحفظها؟", "ar");
+      return;
     }
     if (sp) {
       log("special", sp.id);
@@ -3090,6 +4131,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = صالح_�
       var shown = res.text;
       try { if (V && V.composeReply) shown = V.composeReply(res.id, q, res.text, آخر_لغة); } catch (eF) { shown = res.text; }
       try { if (V && V.applyPersona) shown = V.applyPersona(shown, res.id, شخصية()); } catch (eP) {}
+      try {
+        if (V && V.conversational && res.via !== "ذاكرة") { var cvr = V.conversational(shown, res.id, آخر_لغة); shown = cvr.text; تكملة = cvr.more; }
+        if (آخر_لغة === "ar" || !آخر_لغة) shown = بدايةاللقب() + shown;
+      } catch (eCv) {}
       رد(shown, آخر_لغة, res.sources);
       setTimeout(function () {
         if (!pendingReply || tts.active || بانتظار_لمسة) return;
